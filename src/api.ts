@@ -3,8 +3,19 @@ import { clearSession, loadSession, type Profile, type Session } from "./session
 
 const API_URL = (import.meta.env.VITE_API_URL as string).replace(/\/$/, "");
 
+export type Visibility = "personal" | "shared";
+
+export type Scope = "mine" | "household";
+
+export type Member = { id: number; name: string | null; email: string | null };
+
+export type Household = { id: number; name: string; members: Member[] };
+
 export type Expense = {
   id: number;
+  user_id: number;
+  user: Member;
+  visibility: Visibility;
   amount: string;
   category: Category;
   description: string | null;
@@ -17,6 +28,7 @@ export type ExpenseInput = {
   category: Category;
   description: string | null;
   date: string;
+  visibility: Visibility;
 };
 
 export type Budget = {
@@ -67,7 +79,7 @@ export async function exchangeLoginToken(token: string): Promise<Session> {
     body: JSON.stringify({ token }),
   });
   if (!response.ok) {
-    throw new Error("Este link é inválido, já foi usado ou expirou. Pede um novo ao bot.");
+    throw new Error("Este link é inválido, já foi usado ou expirou. Pede um novo.");
   }
   const body = (await response.json()) as {
     access_token: string;
@@ -77,13 +89,25 @@ export async function exchangeLoginToken(token: string): Promise<Session> {
   return { accessToken: body.access_token, expiresAt: body.expires_at, user: body.user };
 }
 
+export async function requestLoginLink(email: string): Promise<void> {
+  const response = await fetch(`${API_URL}/auth/request-link`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  if (response.status === 422) throw new Error("Esse email não parece válido.");
+  if (!response.ok) throw new Error("Não foi possível enviar o email. Tenta mais tarde.");
+}
+
 export const api = {
   logout: () => request<void>("/auth/logout", { method: "POST" }),
-  summary: (year: number, month: number) =>
-    request<Summary>(`/me/summary?year=${year}&month=${month}`),
-  history: (months = 6) => request<MonthTotal[]>(`/me/history?months=${months}`),
-  expenses: (params: { from?: string; to?: string; category?: Category | "" }) => {
-    const query = new URLSearchParams({ limit: "500" });
+  household: () => request<Household>("/me/household"),
+  summary: (year: number, month: number, scope: Scope) =>
+    request<Summary>(`/me/summary?year=${year}&month=${month}&scope=${scope}`),
+  history: (scope: Scope, months = 6) =>
+    request<MonthTotal[]>(`/me/history?months=${months}&scope=${scope}`),
+  expenses: (params: { from?: string; to?: string; category?: Category | ""; scope: Scope }) => {
+    const query = new URLSearchParams({ limit: "500", scope: params.scope });
     if (params.from) query.set("date_from", params.from);
     if (params.to) query.set("date_to", params.to);
     if (params.category) query.set("category", params.category);

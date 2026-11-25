@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { api } from "./api";
+import { api, type Scope } from "./api";
 import { Budgets } from "./pages/Budgets";
 import { Dashboard } from "./pages/Dashboard";
 import { Expenses } from "./pages/Expenses";
@@ -17,6 +17,7 @@ const TABS = [
 export function App() {
   const route = useRoute();
   const [session, setSession] = useState<Session | null>(loadSession);
+  const [scope, setScope] = useState<Scope>("mine");
   const expire = useCallback(() => {
     clearSession();
     setSession(null);
@@ -32,7 +33,7 @@ export function App() {
     navigate("/login");
   }
 
-  const firstName = session.user.name?.split(" ")[0];
+  const firstName = session.user.name?.split(" ")[0] ?? session.user.email?.split("@")[0];
   return (
     <div className="app">
       <header>
@@ -46,11 +47,16 @@ export function App() {
       </header>
       <main>
         {route.path === "/despesas" ? (
-          <Expenses onSessionExpired={expire} />
+          <Expenses
+            userId={session.user.id}
+            scope={scope}
+            onScopeChange={setScope}
+            onSessionExpired={expire}
+          />
         ) : route.path === "/orcamentos" ? (
           <Budgets onSessionExpired={expire} />
         ) : (
-          <Dashboard onSessionExpired={expire} />
+          <Dashboard scope={scope} onScopeChange={setScope} onSessionExpired={expire} />
         )}
       </main>
       <nav>

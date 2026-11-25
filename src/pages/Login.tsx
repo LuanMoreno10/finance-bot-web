@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { exchangeLoginToken } from "../api";
+import { exchangeLoginToken, requestLoginLink } from "../api";
 import { replaceRoute } from "../router";
 import { saveSession, type Session } from "../session";
 
@@ -15,6 +15,8 @@ export function extractToken(input: string): string | null {
 
 export function Login({ token, onLogin }: Props) {
   const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [pasted, setPasted] = useState("");
   const [busy, setBusy] = useState(false);
   const redeemed = useRef<string | null>(null);
@@ -41,44 +43,83 @@ export function Login({ token, onLogin }: Props) {
     if (token) redeem(token);
   }, [token]);
 
-  function submit(event: FormEvent) {
+  function requestLink(event: FormEvent) {
+    event.preventDefault();
+    const value = email.trim();
+    setBusy(true);
+    setError(null);
+    requestLoginLink(value)
+      .then(() => setSentTo(value))
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setBusy(false));
+  }
+
+  function submitPasted(event: FormEvent) {
     event.preventDefault();
     const value = extractToken(pasted);
     if (!value) {
-      setError("Cola o link completo que o bot te enviou.");
+      setError("Cola o link completo que recebeste no email.");
       return;
     }
     redeem(value);
   }
 
-  if ((token || busy) && !error) {
+  if (token && !error) {
     return <div className="center">A entrar…</div>;
   }
 
   return (
     <div className="center login">
       <img src="./icon.svg" alt="" width={72} height={72} />
-      <h1>Finance Bot</h1>
+      <h1>Finance App</h1>
       {error && <p className="error">{error}</p>}
-      <p>
-        Escreve <strong>dashboard</strong> ao bot no WhatsApp. Ele envia-te um link: abre-o, ou
-        copia-o e cola-o aqui.
-      </p>
-      <form className="paste-form" onSubmit={submit}>
-        <input
-          value={pasted}
-          onChange={(event) => setPasted(event.target.value)}
-          placeholder="Cola aqui o link do bot"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-        />
-        <button type="submit">Entrar</button>
-      </form>
-      <p className="muted">
-        Se adicionaste a app ao ecrã principal, cola o link aqui: os links do WhatsApp abrem no
-        browser, não na app. O link é pessoal e só funciona uma vez, durante 15 minutos.
-      </p>
+
+      {sentTo ? (
+        <>
+          <p>
+            Se <strong>{sentTo}</strong> tiver acesso, enviámos-lhe um link para entrar. Abre-o
+            neste dispositivo.
+          </p>
+          <button type="button" className="link" onClick={() => setSentTo(null)}>
+            Usar outro email
+          </button>
+        </>
+      ) : (
+        <form className="paste-form" onSubmit={requestLink}>
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="O teu email"
+            autoComplete="email"
+            required
+          />
+          <button type="submit" disabled={busy}>
+            {busy ? "A enviar…" : "Receber link"}
+          </button>
+        </form>
+      )}
+
+      <details className="paste-link">
+        <summary>A app está no ecrã principal?</summary>
+        <p className="muted">
+          Os links do email abrem no browser, não na app instalada. Copia o link e cola-o aqui. É
+          pessoal, só funciona uma vez e dura 15 minutos.
+        </p>
+        <form className="paste-form" onSubmit={submitPasted}>
+          <input
+            value={pasted}
+            onChange={(event) => setPasted(event.target.value)}
+            placeholder="Cola aqui o link"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+          />
+          <button type="submit" disabled={busy}>
+            Entrar
+          </button>
+        </form>
+      </details>
     </div>
   );
 }

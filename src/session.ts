@@ -1,8 +1,14 @@
-export type Profile = { name: string | null; phone_number: string };
+export type Profile = {
+  id: number;
+  household_id: number;
+  email: string | null;
+  name: string | null;
+  phone_number: string | null;
+};
 
 export type Session = { accessToken: string; expiresAt: string; user: Profile };
 
-const KEY = "finance-bot.session";
+const KEY = "finance-app.session";
 
 export function loadSession(): Session | null {
   try {

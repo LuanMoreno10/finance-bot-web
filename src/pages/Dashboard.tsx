@@ -11,18 +11,28 @@ import {
   YAxis,
 } from "recharts";
 
-import { api } from "../api";
+import { api, type Scope } from "../api";
 import { BudgetBar } from "../components/BudgetBar";
 import { MonthPicker } from "../components/MonthPicker";
+import { ScopeSwitch } from "../components/ScopeSwitch";
 import { CATEGORY_COLORS, CATEGORY_LABELS } from "../categories";
 import { currentMonth, formatMoney, MONTH_NAMES } from "../format";
 import { navigate } from "../router";
 import { useLoad } from "../useLoad";
 
-export function Dashboard({ onSessionExpired }: { onSessionExpired: () => void }) {
+type Props = {
+  scope: Scope;
+  onScopeChange: (scope: Scope) => void;
+  onSessionExpired: () => void;
+};
+
+export function Dashboard({ scope, onScopeChange, onSessionExpired }: Props) {
   const [month, setMonth] = useState(currentMonth);
-  const loadSummary = useCallback(() => api.summary(month.year, month.month), [month]);
-  const loadHistory = useCallback(() => api.history(6), []);
+  const loadSummary = useCallback(
+    () => api.summary(month.year, month.month, scope),
+    [month, scope],
+  );
+  const loadHistory = useCallback(() => api.history(scope, 6), [scope]);
   const summary = useLoad(loadSummary, onSessionExpired);
   const history = useLoad(loadHistory, onSessionExpired);
 
@@ -37,6 +47,7 @@ export function Dashboard({ onSessionExpired }: { onSessionExpired: () => void }
   return (
     <section>
       <MonthPicker value={month} onChange={setMonth} />
+      <ScopeSwitch value={scope} onChange={onScopeChange} />
       {summary.error && <p className="error">{summary.error}</p>}
 
       <div className="kpis">
@@ -100,19 +111,21 @@ export function Dashboard({ onSessionExpired }: { onSessionExpired: () => void }
         )}
       </div>
 
-      <div className="card">
-        <div className="card-head">
-          <h2>Orçamentos</h2>
-          <button type="button" className="link" onClick={() => navigate("/orcamentos")}>
-            Gerir
-          </button>
+      {scope === "mine" && (
+        <div className="card">
+          <div className="card-head">
+            <h2>Orçamentos</h2>
+            <button type="button" className="link" onClick={() => navigate("/orcamentos")}>
+              Gerir
+            </button>
+          </div>
+          {(data?.budgets ?? []).length === 0 ? (
+            <p className="muted">Ainda não definiste orçamentos.</p>
+          ) : (
+            data!.budgets.map((budget) => <BudgetBar key={budget.category} budget={budget} />)
+          )}
         </div>
-        {(data?.budgets ?? []).length === 0 ? (
-          <p className="muted">Ainda não definiste orçamentos.</p>
-        ) : (
-          data!.budgets.map((budget) => <BudgetBar key={budget.category} budget={budget} />)
-        )}
-      </div>
+      )}
 
       <div className="card">
         <h2>Últimos 6 meses</h2>

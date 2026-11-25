@@ -45,8 +45,8 @@ export function Budgets({ onSessionExpired }: { onSessionExpired: () => void }) 
   return (
     <section>
       <p className="muted intro">
-        Define quanto queres gastar por mês em cada categoria. O bot avisa-te aos 80% e quando
-        ultrapassares.
+        Define quanto queres gastar por mês em cada categoria. Os orçamentos são só teus e contam
+        apenas as despesas que tu registaste.
       </p>
       {error && <p className="error">{error}</p>}
       <div className="card">

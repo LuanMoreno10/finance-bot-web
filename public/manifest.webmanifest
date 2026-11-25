@@ -1,7 +1,7 @@
 {
-  "name": "Finance Bot",
-  "short_name": "Finance Bot",
-  "description": "As tuas despesas, orçamentos e gráficos.",
+  "name": "Finance App",
+  "short_name": "Finance",
+  "description": "As despesas, contas e faturas da tua casa.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
