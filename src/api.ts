@@ -89,6 +89,23 @@ export async function exchangeLoginToken(token: string): Promise<Session> {
   return { accessToken: body.access_token, expiresAt: body.expires_at, user: body.user };
 }
 
+export async function verifyLoginCode(email: string, code: string): Promise<Session> {
+  const response = await fetch(`${API_URL}/auth/verify-code`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, code }),
+  });
+  if (!response.ok) {
+    throw new Error("Código errado ou expirado. Confirma o código ou pede um novo.");
+  }
+  const body = (await response.json()) as {
+    access_token: string;
+    expires_at: string;
+    user: Profile;
+  };
+  return { accessToken: body.access_token, expiresAt: body.expires_at, user: body.user };
+}
+
 export async function requestLoginLink(email: string): Promise<void> {
   const response = await fetch(`${API_URL}/auth/request-link`, {
     method: "POST",

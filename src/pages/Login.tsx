@@ -1,63 +1,66 @@
 import { useRef, useState, type FormEvent } from "react";
 
-import { exchangeLoginToken, requestLoginLink } from "../api";
+import { exchangeLoginToken, requestLoginLink, verifyLoginCode } from "../api";
 import { replaceRoute } from "../router";
 import { saveSession, type Session } from "../session";
 
 type Props = { token: string | null; onLogin: (session: Session) => void };
 
-export function extractToken(input: string): string | null {
-  const text = input.trim();
-  const fromLink = text.match(/[?&]token=([A-Za-z0-9_-]+)/);
-  if (fromLink) return fromLink[1];
-  return /^[A-Za-z0-9_-]{20,}$/.test(text) ? text : null;
-}
-
 export function Login({ token, onLogin }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [pasted, setPasted] = useState("");
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const redeemed = useRef<string | null>(null);
 
-  function redeem(value: string) {
-    if (redeemed.current === value) return;
-    redeemed.current = value;
+  function finish(promise: Promise<Session>) {
     setBusy(true);
     setError(null);
-    exchangeLoginToken(value)
+    promise
       .then((session) => {
         saveSession(session);
         onLogin(session);
         replaceRoute("/");
       })
-      .catch((err: Error) => {
-        setError(err.message);
-        replaceRoute("/login");
-      })
+      .catch((err: Error) => setError(err.message))
       .finally(() => setBusy(false));
   }
 
-  function requestLink(event: FormEvent) {
+  function redeem(value: string) {
+    if (redeemed.current === value) return;
+    redeemed.current = value;
+    finish(
+      exchangeLoginToken(value).catch((err: Error) => {
+        replaceRoute("/login");
+        throw err;
+      }),
+    );
+  }
+
+  function requestCode(event: FormEvent) {
     event.preventDefault();
     const value = email.trim();
     setBusy(true);
     setError(null);
     requestLoginLink(value)
-      .then(() => setSentTo(value))
+      .then(() => {
+        setSentTo(value);
+        setCode("");
+      })
       .catch((err: Error) => setError(err.message))
       .finally(() => setBusy(false));
   }
 
-  function submitPasted(event: FormEvent) {
+  function submitCode(event: FormEvent) {
     event.preventDefault();
-    const value = extractToken(pasted);
-    if (!value) {
-      setError("Cola o link completo que recebeste no email.");
+    if (!sentTo) return;
+    const digits = code.replace(/\D/g, "");
+    if (digits.length !== 6) {
+      setError("O código tem 6 dígitos.");
       return;
     }
-    redeem(value);
+    finish(verifyLoginCode(sentTo, digits));
   }
 
   if (token && !error) {
@@ -82,15 +85,31 @@ export function Login({ token, onLogin }: Props) {
       {sentTo ? (
         <>
           <p>
-            Se <strong>{sentTo}</strong> tiver acesso, enviámos-lhe um link para entrar. Abre-o
-            neste dispositivo.
+            Se <strong>{sentTo}</strong> tiver acesso, enviámos-lhe um código de 6 dígitos.
+            Escreve-o aqui:
           </p>
+          <form className="paste-form" onSubmit={submitCode}>
+            <input
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              placeholder="000000"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={7}
+              autoFocus
+              required
+            />
+            <button type="submit" disabled={busy}>
+              {busy ? "A entrar…" : "Entrar"}
+            </button>
+          </form>
+          <p className="muted">O código dura 15 minutos e só funciona uma vez.</p>
           <button type="button" className="link" onClick={() => setSentTo(null)}>
-            Usar outro email
+            Usar outro email ou pedir novo código
           </button>
         </>
       ) : (
-        <form className="paste-form" onSubmit={requestLink}>
+        <form className="paste-form" onSubmit={requestCode}>
           <input
             type="email"
             value={email}
@@ -100,31 +119,10 @@ export function Login({ token, onLogin }: Props) {
             required
           />
           <button type="submit" disabled={busy}>
-            {busy ? "A enviar…" : "Receber link"}
+            {busy ? "A enviar…" : "Receber código"}
           </button>
         </form>
       )}
-
-      <details className="paste-link">
-        <summary>A app está no ecrã principal?</summary>
-        <p className="muted">
-          Os links do email abrem no browser, não na app instalada. Copia o link e cola-o aqui. É
-          pessoal, só funciona uma vez e dura 15 minutos.
-        </p>
-        <form className="paste-form" onSubmit={submitPasted}>
-          <input
-            value={pasted}
-            onChange={(event) => setPasted(event.target.value)}
-            placeholder="Cola aqui o link"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-          />
-          <button type="submit" disabled={busy}>
-            Entrar
-          </button>
-        </form>
-      </details>
     </div>
   );
 }

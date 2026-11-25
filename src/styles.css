@@ -461,17 +461,3 @@ nav a.active {
 .sheet label.check input {
   width: auto;
 }
-
-.paste-link {
-  width: 100%;
-  max-width: 360px;
-  margin-top: 1.5rem;
-  display: grid;
-  gap: 0.75rem;
-}
-
-.paste-link summary {
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 0.9rem;
-}
