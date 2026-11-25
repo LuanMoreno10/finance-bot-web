@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { exchangeLoginToken, requestLoginLink } from "../api";
 import { replaceRoute } from "../router";
@@ -39,10 +39,6 @@ export function Login({ token, onLogin }: Props) {
       .finally(() => setBusy(false));
   }
 
-  useEffect(() => {
-    if (token) redeem(token);
-  }, [token]);
-
   function requestLink(event: FormEvent) {
     event.preventDefault();
     const value = email.trim();
@@ -65,7 +61,16 @@ export function Login({ token, onLogin }: Props) {
   }
 
   if (token && !error) {
-    return <div className="center">A entrar…</div>;
+    return (
+      <div className="center login">
+        <img src="./icon.svg" alt="" width={72} height={72} />
+        <h1>Finance App</h1>
+        <p>Carrega no botão para entrar neste dispositivo.</p>
+        <button type="button" disabled={busy} onClick={() => redeem(token)}>
+          {busy ? "A entrar…" : "Entrar"}
+        </button>
+      </div>
+    );
   }
 
   return (
