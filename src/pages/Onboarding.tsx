@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { persistNative } from "../native";
+
 const KEY = "pocket.onboarded";
 
 export function hasSeenOnboarding(): boolean {
@@ -13,6 +15,7 @@ export function hasSeenOnboarding(): boolean {
 function markSeen() {
   try {
     localStorage.setItem(KEY, "1");
+    persistNative(KEY, "1");
   } catch {
     // sem armazenamento: o onboarding volta a aparecer, sem mais efeitos
   }

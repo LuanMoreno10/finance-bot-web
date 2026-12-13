@@ -8,6 +8,10 @@ App web (PWA) da Pocket, sobre a API do [finance-whatsapp-bot](https://github.co
 - **Perfil:** nome, casa e membros, registo automático (chave para o Atalho do iPhone e para o MacroDroid no Android), orçamentos, exportar dados, terminar sessões, apagar conta.
 - **Onboarding** na primeira abertura, com os planos Grátis e Pro.
 
+## App nativa (App Store e Google Play)
+
+A mesma app, empacotada com o Capacitor (`ios/`, `android/`). Para correr no iPhone: `npm run ios`. O guia completo para publicar está em [NATIVE.md](NATIVE.md).
+
 ## Como funciona o acesso
 
 Não há passwords. Escreves **"dashboard"** ao bot no WhatsApp e ele envia um link pessoal, de uso único e válido durante 15 minutos. A app troca esse link por uma sessão de 30 dias e passa a falar com a API em nome dessa pessoa (rotas `/me`). O link vai depois do `#`, por isso nunca chega aos servidores do GitHub Pages.
