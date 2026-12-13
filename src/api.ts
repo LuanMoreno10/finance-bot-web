@@ -1,4 +1,4 @@
-import type { Category } from "./categories";
+import type { Category, Kind } from "./categories";
 import { clearSession, loadSession, type Profile, type Session } from "./session";
 
 const API_URL = (import.meta.env.VITE_API_URL as string).replace(/\/$/, "");
@@ -11,14 +11,20 @@ export type Member = { id: number; name: string | null; email: string | null };
 
 export type Household = { id: number; name: string; members: Member[] };
 
+export type Source = "manual" | "whatsapp" | "shortcut" | "notification" | "csv" | "bank";
+
 export type Expense = {
   id: number;
   user_id: number;
   user: Member;
   visibility: Visibility;
+  kind: Kind;
+  source: Source;
   amount: string;
   category: Category;
   description: string | null;
+  merchant: string | null;
+  card_id: number | null;
   date: string;
   created_at: string;
 };
@@ -27,8 +33,40 @@ export type ExpenseInput = {
   amount: string;
   category: Category;
   description: string | null;
+  merchant: string | null;
+  card_id: number | null;
+  kind: Kind;
   date: string;
   visibility: Visibility;
+};
+
+export type CardType = "debit" | "credit" | "meal" | "prepaid";
+export type CardNetwork = "visa" | "mastercard" | "amex" | "other";
+
+export type CardInput = {
+  name: string;
+  issuer: string | null;
+  last4: string | null;
+  type: CardType;
+  network: CardNetwork;
+  color: string;
+  is_shared: boolean;
+};
+
+export type Card = CardInput & {
+  id: number;
+  user_id: number;
+  created_at: string;
+  month_spent: string;
+  month_income: string;
+};
+
+export type ApiToken = {
+  id: number;
+  name: string;
+  prefix: string;
+  last_used_at: string | null;
+  created_at: string;
 };
 
 export type Budget = {
@@ -45,11 +83,15 @@ export type Summary = {
   total: string;
   daily_average: string;
   previous_month_total: string;
+  income: string;
+  balance: string;
   by_category: { category: Category; total: string }[];
   budgets: Budget[];
 };
 
-export type MonthTotal = { year: number; month: number; total: string };
+export type MonthTotal = { year: number; month: number; total: string; income: string };
+
+export const API_BASE_URL = API_URL;
 
 export class SessionExpiredError extends Error {}
 
@@ -123,11 +165,20 @@ export const api = {
     request<Summary>(`/me/summary?year=${year}&month=${month}&scope=${scope}`),
   history: (scope: Scope, months = 6) =>
     request<MonthTotal[]>(`/me/history?months=${months}&scope=${scope}`),
-  expenses: (params: { from?: string; to?: string; category?: Category | ""; scope: Scope }) => {
+  expenses: (params: {
+    from?: string;
+    to?: string;
+    category?: Category | "";
+    kind?: Kind | "";
+    cardId?: number;
+    scope: Scope;
+  }) => {
     const query = new URLSearchParams({ limit: "500", scope: params.scope });
     if (params.from) query.set("date_from", params.from);
     if (params.to) query.set("date_to", params.to);
     if (params.category) query.set("category", params.category);
+    if (params.kind) query.set("kind", params.kind);
+    if (params.cardId) query.set("card_id", String(params.cardId));
     return request<Expense[]>(`/me/expenses?${query}`);
   },
   createExpense: (input: ExpenseInput) =>
@@ -143,4 +194,23 @@ export const api = {
     }),
   deleteBudget: (category: Category) =>
     request<void>(`/me/budgets/${category}`, { method: "DELETE" }),
+  profile: () => request<Profile>("/me"),
+  updateProfile: (name: string | null) =>
+    request<Profile>("/me", { method: "PATCH", body: JSON.stringify({ name }) }),
+  deleteAccount: () => request<void>("/me", { method: "DELETE" }),
+  logoutEverywhere: () => request<void>("/me/sessions", { method: "DELETE" }),
+  exportData: () => request<unknown>("/me/export"),
+  cards: () => request<Card[]>("/me/cards"),
+  createCard: (input: CardInput) =>
+    request<Card>("/me/cards", { method: "POST", body: JSON.stringify(input) }),
+  updateCard: (id: number, input: Partial<CardInput>) =>
+    request<Card>(`/me/cards/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  deleteCard: (id: number) => request<void>(`/me/cards/${id}`, { method: "DELETE" }),
+  apiTokens: () => request<ApiToken[]>("/me/api-tokens"),
+  createApiToken: (name: string) =>
+    request<ApiToken & { token: string }>("/me/api-tokens", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+  deleteApiToken: (id: number) => request<void>(`/me/api-tokens/${id}`, { method: "DELETE" }),
 };

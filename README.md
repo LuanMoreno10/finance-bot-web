@@ -1,6 +1,16 @@
-# Finance Bot — App web
+# Pocket — App web
 
-App web (PWA) do [Finance WhatsApp Bot](https://github.com/LuanMoreno10/finance-whatsapp-bot): resumo do mês com gráficos, lista de despesas (adicionar, editar, apagar) e gestão de orçamentos. Feita para o telemóvel; pode ser instalada no ecrã principal.
+App web (PWA) da Pocket, sobre a API do [finance-whatsapp-bot](https://github.com/LuanMoreno10/finance-whatsapp-bot). Feita para o telemóvel; pode ser instalada no ecrã principal e abre sem rede (service worker).
+
+- **Resumo:** saldo do mês (entradas menos saídas), cartões, gastos por categoria, orçamentos e os últimos 6 meses de entradas e saídas.
+- **Movimentos:** lista por dia ao estilo Revolut, com onde foi ou de quem veio, cartão e categoria; filtros por tipo, categoria e cartão. O botão **+** regista uma saída ou entrada em qualquer ecrã.
+- **Cartões:** cartões "visuais" ao estilo Wallet (nome, banco, últimos 4 dígitos, cor), com o total do mês. Nunca se pede o número completo.
+- **Perfil:** nome, casa e membros, registo automático (chave para o Atalho do iPhone e para o MacroDroid no Android), orçamentos, exportar dados, terminar sessões, apagar conta.
+- **Onboarding** na primeira abertura, com os planos Grátis e Pro.
+
+## App nativa (App Store e Google Play)
+
+A mesma app, empacotada com o Capacitor (`ios/`, `android/`). Para correr no iPhone: `npm run ios`. O guia completo para publicar está em [NATIVE.md](NATIVE.md).
 
 ## Como funciona o acesso
 

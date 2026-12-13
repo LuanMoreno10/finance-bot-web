@@ -1,31 +1,72 @@
+import { CreditCard, Home, List, Plus, User } from "lucide-react";
 import { useCallback, useState } from "react";
 
 import { api, type Scope } from "./api";
+import { TransactionForm } from "./components/TransactionForm";
 import { Budgets } from "./pages/Budgets";
+import { Cards } from "./pages/Cards";
 import { Dashboard } from "./pages/Dashboard";
-import { Expenses } from "./pages/Expenses";
 import { Login } from "./pages/Login";
+import { Movements } from "./pages/Movements";
+import { hasSeenOnboarding, Onboarding } from "./pages/Onboarding";
+import { Profile } from "./pages/Profile";
 import { navigate, useRoute } from "./router";
-import { clearSession, loadSession, type Session } from "./session";
+import { clearSession, loadSession, saveSession, type Session } from "./session";
+import { useLoad } from "./useLoad";
 
 const TABS = [
-  { path: "/", label: "Resumo" },
-  { path: "/despesas", label: "Despesas" },
-  { path: "/orcamentos", label: "Orçamentos" },
+  { path: "/", label: "Resumo", Icon: Home },
+  { path: "/movimentos", label: "Movimentos", Icon: List },
+  { path: "/cartoes", label: "Cartões", Icon: CreditCard },
+  { path: "/perfil", label: "Perfil", Icon: User },
 ];
+
+const TITLES: Record<string, string> = {
+  "/": "Resumo",
+  "/movimentos": "Movimentos",
+  "/despesas": "Movimentos",
+  "/cartoes": "Cartões",
+  "/perfil": "Perfil",
+  "/orcamentos": "Orçamentos",
+};
 
 export function App() {
   const route = useRoute();
   const [session, setSession] = useState<Session | null>(loadSession);
-  const [scope, setScope] = useState<Scope>("mine");
-  const expire = useCallback(() => {
-    clearSession();
-    setSession(null);
-  }, []);
+  const [onboarded, setOnboarded] = useState(hasSeenOnboarding);
 
+  if (!onboarded && !session) {
+    return <Onboarding onDone={() => setOnboarded(true)} />;
+  }
   if (route.path === "/login" || !session) {
     return <Login token={route.params.get("token")} onLogin={setSession} />;
   }
+  return <Shell session={session} onSession={setSession} path={route.path} />;
+}
+
+function Shell({
+  session,
+  onSession,
+  path,
+}: {
+  session: Session;
+  onSession: (session: Session | null) => void;
+  path: string;
+}) {
+  const [scope, setScope] = useState<Scope>("mine");
+  const [version, setVersion] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const bump = useCallback(() => setVersion((v) => v + 1), []);
+
+  const expire = useCallback(() => {
+    clearSession();
+    onSession(null);
+  }, [onSession]);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const loadCards = useCallback(() => api.cards(), [version]);
+  const cards = useLoad(loadCards, expire);
+  const cardList = cards.data ?? [];
 
   async function logout() {
     await api.logout().catch(() => undefined);
@@ -34,42 +75,104 @@ export function App() {
   }
 
   const firstName = session.user.name?.split(" ")[0] ?? session.user.email?.split("@")[0];
+  const userId = session.user.id;
+
+  let page;
+  if (path === "/movimentos" || path === "/despesas") {
+    page = (
+      <Movements
+        userId={userId}
+        cards={cardList}
+        scope={scope}
+        version={version}
+        onScopeChange={setScope}
+        onChanged={bump}
+        onSessionExpired={expire}
+      />
+    );
+  } else if (path === "/cartoes") {
+    page = <Cards cards={cardList} userId={userId} loading={cards.loading} onChanged={bump} />;
+  } else if (path === "/perfil") {
+    page = (
+      <Profile
+        profile={session.user}
+        onProfileChange={(user) => {
+          const next = { ...session, user };
+          saveSession(next);
+          onSession(next);
+        }}
+        onLogout={logout}
+        onSessionExpired={expire}
+      />
+    );
+  } else if (path === "/orcamentos") {
+    page = <Budgets onSessionExpired={expire} />;
+  } else {
+    page = (
+      <Dashboard
+        scope={scope}
+        cards={cardList}
+        version={version}
+        onScopeChange={setScope}
+        onSessionExpired={expire}
+      />
+    );
+  }
+
   return (
     <div className="app">
       <header>
         <div>
           <small className="muted">Olá{firstName ? `, ${firstName}` : ""}</small>
-          <h1>{TABS.find((tab) => tab.path === route.path)?.label ?? "Resumo"}</h1>
+          <h1>{TITLES[path] ?? "Resumo"}</h1>
         </div>
-        <button type="button" className="link" onClick={logout}>
-          Sair
+        <button
+          type="button"
+          className="avatar-button"
+          aria-label="Perfil"
+          onClick={() => navigate("/perfil")}
+        >
+          {(firstName ?? "?")[0].toUpperCase()}
         </button>
       </header>
-      <main>
-        {route.path === "/despesas" ? (
-          <Expenses
-            userId={session.user.id}
-            scope={scope}
-            onScopeChange={setScope}
-            onSessionExpired={expire}
-          />
-        ) : route.path === "/orcamentos" ? (
-          <Budgets onSessionExpired={expire} />
-        ) : (
-          <Dashboard scope={scope} onScopeChange={setScope} onSessionExpired={expire} />
-        )}
-      </main>
+      <main>{page}</main>
       <nav>
-        {TABS.map((tab) => (
-          <a
-            key={tab.path}
-            href={`#${tab.path}`}
-            className={route.path === tab.path ? "active" : ""}
-          >
-            {tab.label}
-          </a>
+        {TABS.slice(0, 2).map((tab) => (
+          <TabLink key={tab.path} tab={tab} active={TITLES[path] === tab.label} />
+        ))}
+        <button
+          type="button"
+          className="fab"
+          aria-label="Registar movimento"
+          onClick={() => setAdding(true)}
+        >
+          <Plus size={26} strokeWidth={2.5} />
+        </button>
+        {TABS.slice(2).map((tab) => (
+          <TabLink key={tab.path} tab={tab} active={path === tab.path} />
         ))}
       </nav>
+      {adding && (
+        <TransactionForm
+          expense={null}
+          cards={cardList}
+          onClose={() => setAdding(false)}
+          onSave={async (input) => {
+            await api.createExpense(input);
+            bump();
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function TabLink({ tab, active }: { tab: (typeof TABS)[number]; active: boolean }) {
+  const { Icon } = tab;
+  return (
+    <a href={`#${tab.path}`} className={active ? "active" : ""}>
+      <Icon size={22} strokeWidth={active ? 2.4 : 2} />
+      <span>{tab.label}</span>
+    </a>
   );
 }

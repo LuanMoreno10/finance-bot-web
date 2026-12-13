@@ -67,7 +67,7 @@ export function Login({ token, onLogin }: Props) {
     return (
       <div className="center login">
         <img src="./icon.svg" alt="" width={72} height={72} />
-        <h1>Finance App</h1>
+        <h1>Pocket</h1>
         <p>Carrega no botão para entrar neste dispositivo.</p>
         <button type="button" disabled={busy} onClick={() => redeem(token)}>
           {busy ? "A entrar…" : "Entrar"}
@@ -79,7 +79,7 @@ export function Login({ token, onLogin }: Props) {
   return (
     <div className="center login">
       <img src="./icon.svg" alt="" width={72} height={72} />
-      <h1>Finance App</h1>
+      <h1>Pocket</h1>
       {error && <p className="error">{error}</p>}
 
       {sentTo ? (

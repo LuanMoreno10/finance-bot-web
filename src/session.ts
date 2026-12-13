@@ -1,9 +1,12 @@
+import { persistNative } from "./native";
+
 export type Profile = {
   id: number;
   household_id: number;
   email: string | null;
   name: string | null;
   phone_number: string | null;
+  created_at?: string | null;
 };
 
 export type Session = { accessToken: string; expiresAt: string; user: Profile };
@@ -27,7 +30,9 @@ export function loadSession(): Session | null {
 
 export function saveSession(session: Session): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(session));
+    const value = JSON.stringify(session);
+    localStorage.setItem(KEY, value);
+    persistNative(KEY, value);
   } catch {
     // Sem armazenamento (ex.: navegação privada): a sessão dura só enquanto a página estiver aberta.
   }
@@ -36,6 +41,7 @@ export function saveSession(session: Session): void {
 export function clearSession(): void {
   try {
     localStorage.removeItem(KEY);
+    persistNative(KEY, null);
   } catch {
     // ignorado
   }

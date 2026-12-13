@@ -2,10 +2,24 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
+import { isNative, restoreNativeStorage, setupNativeShell } from "./native";
 import "./styles.css";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function start() {
+  await restoreNativeStorage().catch(() => undefined);
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+  setupNativeShell();
+}
+
+start();
+
+// O service worker só faz sentido na versão web; na app nativa os ficheiros já estão no telemóvel.
+if (import.meta.env.PROD && !isNative && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => undefined);
+  });
+}

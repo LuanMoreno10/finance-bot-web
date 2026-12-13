@@ -52,3 +52,31 @@ export function monthLabel({ year, month }: YearMonth): string {
   const name = MONTH_NAMES[month - 1];
   return `${name[0].toUpperCase()}${name.slice(1)} de ${year}`;
 }
+
+const weekday = new Intl.DateTimeFormat("pt-PT", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+export function dayLabel(iso: string): string {
+  const today = todayIso();
+  if (iso === today) return "Hoje";
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (
+    date.getFullYear() === yesterday.getFullYear() &&
+    date.getMonth() === yesterday.getMonth() &&
+    date.getDate() === yesterday.getDate()
+  ) {
+    return "Ontem";
+  }
+  const label = weekday.format(date);
+  return label[0].toUpperCase() + label.slice(1);
+}
+
+export function signedMoney(value: string | number, kind: "expense" | "income"): string {
+  return kind === "income" ? `+${formatMoney(value)}` : `−${formatMoney(value)}`;
+}
