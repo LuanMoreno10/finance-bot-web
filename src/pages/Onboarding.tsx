@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { CreditCard, Wallet, Zap, type LucideIcon } from "lucide-react";
+import { useRef, useState } from "react";
 
 import { persistNative } from "../native";
 
@@ -21,19 +22,19 @@ function markSeen() {
   }
 }
 
-const STEPS = [
+const STEPS: { Icon: LucideIcon; title: string; text: string }[] = [
   {
-    icon: "👛",
+    Icon: Wallet,
     title: "O teu dinheiro num só sítio",
     text: "Vê quanto entrou, quanto saiu e o que sobra este mês, por categoria e por cartão.",
   },
   {
-    icon: "💳",
+    Icon: CreditCard,
     title: "Os teus cartões, como na Wallet",
     text: "Adiciona os cartões que usas, sem ligar ao banco e sem dar o número completo.",
   },
   {
-    icon: "⚡",
+    Icon: Zap,
     title: "Regista sem escrever",
     text: "Os pagamentos com Apple Pay e as notificações do banco entram sozinhos. Também podes registar à mão em 2 toques.",
   },
@@ -53,36 +54,55 @@ const PLANS = [
       "Cartões ilimitados",
       "Registo automático",
       "Casa partilhada",
-      "Orçamentos com alertas",
+      "Orçamentos e alertas",
     ],
-    highlight: "Grátis durante o acesso antecipado",
+    highlight: "Grátis no acesso antecipado",
   },
 ];
 
+const SLIDES = STEPS.length + 1;
+
 export function Onboarding({ onDone }: { onDone: () => void }) {
+  const track = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
-  const last = step === STEPS.length;
+  const last = step === SLIDES - 1;
 
   function finish() {
     markSeen();
     onDone();
   }
 
+  function goTo(index: number) {
+    const el = track.current;
+    if (!el) return;
+    el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
+  }
+
+  function onScroll() {
+    const el = track.current;
+    if (!el) return;
+    const index = Math.round(el.scrollLeft / el.clientWidth);
+    if (index !== step) setStep(index);
+  }
+
   return (
     <div className="onboarding">
-      <button type="button" className="link skip" onClick={finish}>
-        Saltar
-      </button>
-      {!last ? (
-        <div className="onboarding-step" key={step}>
-          <span className="onboarding-icon" aria-hidden="true">
-            {STEPS[step].icon}
-          </span>
-          <h1>{STEPS[step].title}</h1>
-          <p className="muted">{STEPS[step].text}</p>
-        </div>
-      ) : (
-        <div className="onboarding-step">
+      <div className="onboarding-top">
+        <button type="button" className="link" onClick={finish}>
+          Saltar
+        </button>
+      </div>
+      <div className="onboarding-track" ref={track} onScroll={onScroll}>
+        {STEPS.map(({ Icon, title, text }) => (
+          <section key={title} className="onboarding-slide">
+            <span className="onboarding-icon" aria-hidden="true">
+              <Icon size={56} strokeWidth={1.75} />
+            </span>
+            <h1>{title}</h1>
+            <p className="muted">{text}</p>
+          </section>
+        ))}
+        <section className="onboarding-slide">
           <h1>Escolhe como queres usar</h1>
           <div className="plans">
             {PLANS.map((plan) => (
@@ -99,16 +119,26 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               </div>
             ))}
           </div>
-        </div>
-      )}
-      <div className="dots" aria-hidden="true">
-        {[...STEPS, null].map((_, index) => (
-          <span key={index} className={index === step ? "active" : ""} />
-        ))}
+        </section>
       </div>
-      <button type="button" className="wide" onClick={() => (last ? finish() : setStep(step + 1))}>
-        {last ? "Começar" : "Continuar"}
-      </button>
+      <div className="onboarding-bottom">
+        <div className="dots" role="tablist" aria-label="Passos">
+          {Array.from({ length: SLIDES }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              role="tab"
+              aria-label={`Passo ${index + 1}`}
+              aria-selected={index === step}
+              className={index === step ? "active" : ""}
+              onClick={() => goTo(index)}
+            />
+          ))}
+        </div>
+        <button type="button" className="wide" onClick={() => (last ? finish() : goTo(step + 1))}>
+          {last ? "Começar" : "Continuar"}
+        </button>
+      </div>
     </div>
   );
 }

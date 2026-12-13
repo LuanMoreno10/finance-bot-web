@@ -961,37 +961,56 @@ button.wide {
 }
 
 .onboarding {
-  min-height: 100vh;
-  max-width: 480px;
-  margin: 0 auto;
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
   display: flex;
   flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.onboarding-top {
+  display: flex;
   justify-content: flex-end;
-  gap: 1rem;
-  padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);
+  padding: calc(env(safe-area-inset-top) + 12px) 20px 0;
 }
-.onboarding .skip {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 16px);
-  right: 20px;
-}
-.onboarding-step {
+.onboarding-track {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.onboarding-track::-webkit-scrollbar {
+  display: none;
+}
+.onboarding-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
   justify-content: center;
   text-align: center;
   gap: 0.75rem;
-  animation: fade-in 0.3s ease-out;
+  padding: 0 24px;
+  overflow: hidden;
 }
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
+.onboarding-bottom {
+  padding: 0 20px calc(env(safe-area-inset-bottom) + 20px);
+  display: grid;
+  gap: 1rem;
+}
+.onboarding-bottom .wide {
+  margin: 0;
 }
 .onboarding-icon {
-  font-size: 4rem;
   width: 120px;
   height: 120px;
   margin: 0 auto 1rem;
@@ -999,6 +1018,7 @@ button.wide {
   display: grid;
   place-items: center;
   background: var(--accent-soft);
+  color: var(--accent);
 }
 .onboarding h1 {
   font-size: 1.6rem;
@@ -1042,13 +1062,15 @@ button.wide {
   justify-content: center;
   gap: 6px;
 }
-.dots span {
-  width: 7px;
-  height: 7px;
+.dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
   border-radius: 50%;
   background: var(--border);
+  transition: width 0.2s ease;
 }
-.dots span.active {
+.dots button.active {
   background: var(--accent);
   width: 20px;
   border-radius: 999px;
@@ -1087,5 +1109,30 @@ button.wide {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+.plan {
+  padding: 0.85rem;
+}
+.plan .big {
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+.plan .badge {
+  font-size: 0.7rem;
+  margin-left: 0;
+}
+.plan ul {
+  font-size: 0.8rem;
+}
+@media (max-height: 600px) {
+  .onboarding h1 {
+    font-size: 1.35rem;
+  }
+  .onboarding-icon {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 0.5rem;
   }
 }
