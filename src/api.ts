@@ -91,6 +91,8 @@ export type Summary = {
 
 export type MonthTotal = { year: number; month: number; total: string; income: string };
 
+export type PushStatus = { enabled: boolean; public_key: string | null; devices: number };
+
 export const API_BASE_URL = API_URL;
 
 export class SessionExpiredError extends Error {}
@@ -213,4 +215,13 @@ export const api = {
       body: JSON.stringify({ name }),
     }),
   deleteApiToken: (id: number) => request<void>(`/me/api-tokens/${id}`, { method: "DELETE" }),
+  pushStatus: () => request<PushStatus>("/me/push"),
+  savePushSubscription: (subscription: PushSubscriptionJSON) =>
+    request<void>("/me/push/subscriptions", {
+      method: "POST",
+      body: JSON.stringify(subscription),
+    }),
+  removePushSubscription: (endpoint: string) =>
+    request<void>("/me/push/unsubscribe", { method: "POST", body: JSON.stringify({ endpoint }) }),
+  testPush: () => request<{ delivered: number }>("/me/push/test", { method: "POST" }),
 };
