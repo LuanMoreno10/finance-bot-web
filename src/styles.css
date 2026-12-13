@@ -1136,3 +1136,15 @@ button.wide {
     margin-bottom: 0.5rem;
   }
 }
+
+.tx-avatar.logo {
+  background: #fff;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.tx-avatar.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}

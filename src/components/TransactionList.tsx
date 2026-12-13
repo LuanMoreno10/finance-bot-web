@@ -1,6 +1,7 @@
 import type { Card, Expense } from "../api";
-import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_LABELS } from "../categories";
+import { CATEGORY_LABELS } from "../categories";
 import { dayLabel, signedMoney } from "../format";
+import { MerchantAvatar } from "./MerchantAvatar";
 
 type Props = {
   items: Expense[];
@@ -50,13 +51,10 @@ export function TransactionList({ items, cards, userId, onSelect }: Props) {
                 return (
                   <li key={item.id}>
                     <button type="button" onClick={() => onSelect(item)}>
-                      <span
-                        className="tx-avatar"
-                        style={{ background: `${CATEGORY_COLORS[item.category]}22` }}
-                        aria-hidden="true"
-                      >
-                        {CATEGORY_ICONS[item.category]}
-                      </span>
+                      <MerchantAvatar
+                        merchant={item.merchant || item.description}
+                        category={item.category}
+                      />
                       <span className="tx-text">
                         <strong>{title(item)}</strong>
                         <small>
