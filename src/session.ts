@@ -4,6 +4,7 @@ export type Profile = {
   email: string | null;
   name: string | null;
   phone_number: string | null;
+  created_at?: string | null;
 };
 
 export type Session = { accessToken: string; expiresAt: string; user: Profile };

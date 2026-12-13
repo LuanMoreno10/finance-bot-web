@@ -8,10 +8,18 @@ export const CATEGORIES = [
   "subscricoes",
   "educacao",
   "viagens",
+  "salario",
+  "transferencias",
   "outros",
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
+
+export type Kind = "expense" | "income";
+
+export const EXPENSE_CATEGORIES: Category[] = CATEGORIES.filter((c) => c !== "salario");
+
+export const INCOME_CATEGORIES: Category[] = ["salario", "transferencias", "outros"];
 
 export const CATEGORY_LABELS: Record<Category, string> = {
   alimentacao: "Alimentação",
@@ -23,7 +31,24 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   subscricoes: "Subscrições",
   educacao: "Educação",
   viagens: "Viagens",
+  salario: "Salário",
+  transferencias: "Transferências",
   outros: "Outros",
+};
+
+export const CATEGORY_ICONS: Record<Category, string> = {
+  alimentacao: "🛒",
+  transporte: "🚗",
+  casa: "🏠",
+  saude: "💊",
+  lazer: "🎬",
+  compras: "🛍️",
+  subscricoes: "🔁",
+  educacao: "📚",
+  viagens: "✈️",
+  salario: "💼",
+  transferencias: "↔️",
+  outros: "•",
 };
 
 export const CATEGORY_COLORS: Record<Category, string> = {
@@ -36,5 +61,7 @@ export const CATEGORY_COLORS: Record<Category, string> = {
   subscricoes: "#0891b2",
   educacao: "#16a34a",
   viagens: "#9333ea",
+  salario: "#15803d",
+  transferencias: "#475569",
   outros: "#64748b",
 };
