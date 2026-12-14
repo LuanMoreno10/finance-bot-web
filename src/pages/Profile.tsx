@@ -25,6 +25,8 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
 
   const loadTokens = useCallback(() => api.apiTokens(), []);
   const tokens = useLoad(loadTokens, onSessionExpired);
+  const loadEvents = useCallback(() => api.ingestEvents(), []);
+  const events = useLoad(loadEvents, onSessionExpired);
 
   useEffect(() => {
     readPushState()
@@ -91,7 +93,7 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
         <StatusRow
           label="Registo automático"
           detail="Apple Pay no iPhone, notificações do banco no Android"
-          status={automationStatus(tokens.data)}
+          status={automationStatus(tokens.data, events.data)}
           onClick={() => navigate("/perfil/automacao")}
         />
         <StatusRow
@@ -131,7 +133,15 @@ function StatusRow({
       <span className={`status-dot ${status?.tone ?? "waiting"}`} aria-hidden="true" />
       <span className="status-text">
         <strong>{label}</strong>
-        <small className={status?.tone === "on" ? "status-on" : "muted"}>
+        <small
+          className={
+            status?.tone === "on"
+              ? "status-on"
+              : status?.tone === "alert"
+                ? "status-alert"
+                : "muted"
+          }
+        >
           {status?.text ?? "A verificar…"}
         </small>
         <small className="muted">{detail}</small>

@@ -57,6 +57,15 @@ export type ApiToken = {
   created_at: string;
 };
 
+export type IngestEvent = {
+  id: number;
+  status: "created" | "duplicate" | "failed";
+  error: string | null;
+  expense_id: number | null;
+  created_at: string;
+  payload: unknown;
+};
+
 export type Budget = {
   category: Category;
   monthly_limit: string;
@@ -236,6 +245,12 @@ export const api = {
       body: JSON.stringify({ name }),
     }),
   deleteApiToken: (id: number) => request<void>(`/me/api-tokens/${id}`, { method: "DELETE" }),
+  ingestEvents: (limit = 20) => request<IngestEvent[]>(`/me/ingest-events?limit=${limit}`),
+  registerIngestEvent: (id: number, input: ExpenseInput) =>
+    request<Expense>(`/me/ingest-events/${id}/expense`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
   pushStatus: () => request<PushStatus>("/me/push"),
   savePushSubscription: (subscription: PushSubscriptionJSON) =>
     request<void>("/me/push/subscriptions", {
