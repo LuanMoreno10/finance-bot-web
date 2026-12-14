@@ -1,5 +1,5 @@
 import type { Category, Kind } from "./categories";
-import { clearSession, loadSession, type Profile, type Session } from "./session";
+import { CACHE_PREFIX, clearSession, loadSession, type Profile, type Session } from "./session";
 
 const API_URL = (import.meta.env.VITE_API_URL as string).replace(/\/$/, "");
 
@@ -97,7 +97,34 @@ export const API_BASE_URL = API_URL;
 
 export class SessionExpiredError extends Error {}
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+// Última resposta de cada leitura (GET), para a app abrir logo com os dados de antes enquanto a
+// API acorda. Fica só neste dispositivo e é apagada ao terminar a sessão (ver session.ts).
+
+export type CachedPromise<T> = Promise<T> & { cached?: T };
+
+function readCache<T>(path: string): T | undefined {
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + path);
+    return raw === null ? undefined : (JSON.parse(raw) as T);
+  } catch {
+    return undefined;
+  }
+}
+
+function writeCache(path: string, value: unknown): void {
+  try {
+    localStorage.setItem(CACHE_PREFIX + path, JSON.stringify(value));
+  } catch {
+    // Sem espaço ou sem armazenamento: a app funciona na mesma, só sem abrir instantânea.
+  }
+}
+
+/** Acorda a API (o plano grátis do Render adormece) sem esperar pela resposta. */
+export function wakeApi(): void {
+  fetch(`${API_URL}/ping`, { method: "GET", cache: "no-store" }).catch(() => undefined);
+}
+
+async function send<T>(path: string, options: RequestInit, isRead: boolean): Promise<T> {
   const session = loadSession();
   const headers = new Headers(options.headers);
   if (session) headers.set("Authorization", `Bearer ${session.accessToken}`);
@@ -113,7 +140,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const message = typeof detail?.detail === "string" ? detail.detail : "Ocorreu um erro.";
     throw new Error(message);
   }
-  return (response.status === 204 ? undefined : await response.json()) as T;
+  const data = (response.status === 204 ? undefined : await response.json()) as T;
+  if (isRead) writeCache(path, data);
+  return data;
+}
+
+function request<T>(path: string, options: RequestInit = {}): CachedPromise<T> {
+  const isRead = (options.method ?? "GET").toUpperCase() === "GET";
+  const promise: CachedPromise<T> = send<T>(path, options, isRead);
+  if (isRead) promise.cached = readCache<T>(path);
+  return promise;
 }
 
 export async function exchangeLoginToken(token: string): Promise<Session> {
