@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { SessionExpiredError } from "./api";
+import { SessionExpiredError, type CachedPromise } from "./api";
 
 export function useLoad<T>(load: () => Promise<T>, onSessionExpired: () => void) {
   const [data, setData] = useState<T | null>(null);
@@ -8,9 +8,16 @@ export function useLoad<T>(load: () => Promise<T>, onSessionExpired: () => void)
   const [loading, setLoading] = useState(true);
 
   const reload = useCallback(() => {
-    setLoading(true);
     setError(null);
-    load()
+    const promise: CachedPromise<T> = load();
+    // Mostra já a última resposta guardada e atualiza quando a API responder.
+    if (promise.cached !== undefined) {
+      setData(promise.cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+    promise
       .then(setData)
       .catch((err: unknown) => {
         if (err instanceof SessionExpiredError) onSessionExpired();

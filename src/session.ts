@@ -12,6 +12,13 @@ export type Profile = {
 export type Session = { accessToken: string; expiresAt: string; user: Profile };
 
 const KEY = "finance-app.session";
+export const CACHE_PREFIX = "pocket.cache:";
+
+function clearCache(): void {
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith(CACHE_PREFIX))
+    .forEach((key) => localStorage.removeItem(key));
+}
 
 export function loadSession(): Session | null {
   try {
@@ -31,6 +38,7 @@ export function loadSession(): Session | null {
 export function saveSession(session: Session): void {
   try {
     const value = JSON.stringify(session);
+    if (loadSession()?.user.id !== session.user.id) clearCache();
     localStorage.setItem(KEY, value);
     persistNative(KEY, value);
   } catch {
@@ -41,6 +49,7 @@ export function saveSession(session: Session): void {
 export function clearSession(): void {
   try {
     localStorage.removeItem(KEY);
+    clearCache();
     persistNative(KEY, null);
   } catch {
     // ignorado
