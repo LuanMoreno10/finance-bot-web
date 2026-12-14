@@ -10,8 +10,12 @@ import {
 } from "../categories";
 import { todayIso } from "../format";
 
+export type Prefill = { amount?: string; merchant?: string; description?: string; date?: string };
+
 type Props = {
   expense: Expense | null;
+  prefill?: Prefill;
+  title?: string;
   cards: Card[];
   onSave: (input: ExpenseInput) => Promise<void>;
   onDelete?: () => Promise<void>;
@@ -26,14 +30,24 @@ const SOURCE_LABELS: Record<string, string> = {
   bank: "Importado do banco",
 };
 
-export function TransactionForm({ expense, cards, onSave, onDelete, onClose }: Props) {
+export function TransactionForm({
+  expense,
+  prefill,
+  title: customTitle,
+  cards,
+  onSave,
+  onDelete,
+  onClose,
+}: Props) {
   const [kind, setKind] = useState<Kind>(expense?.kind ?? "expense");
-  const [amount, setAmount] = useState(expense ? expense.amount : "");
-  const [merchant, setMerchant] = useState(expense?.merchant ?? "");
+  const [amount, setAmount] = useState(expense ? expense.amount : (prefill?.amount ?? ""));
+  const [merchant, setMerchant] = useState(expense?.merchant ?? prefill?.merchant ?? "");
   const [category, setCategory] = useState<Category>(expense?.category ?? "alimentacao");
   const [cardId, setCardId] = useState<number | null>(expense?.card_id ?? null);
-  const [description, setDescription] = useState(expense?.description ?? "");
-  const [date, setDate] = useState(expense?.date ?? todayIso());
+  const [description, setDescription] = useState(
+    expense?.description ?? prefill?.description ?? "",
+  );
+  const [date, setDate] = useState(expense?.date ?? prefill?.date ?? todayIso());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -78,7 +92,13 @@ export function TransactionForm({ expense, cards, onSave, onDelete, onClose }: P
     );
   }
 
-  const title = expense ? "Editar movimento" : kind === "income" ? "Nova entrada" : "Nova saída";
+  const title = customTitle
+    ? customTitle
+    : expense
+      ? "Editar movimento"
+      : kind === "income"
+        ? "Nova entrada"
+        : "Nova saída";
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>

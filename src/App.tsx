@@ -102,7 +102,7 @@ function Shell({
       />
     );
   } else if (path === "/perfil/automacao") {
-    page = <Automation onSessionExpired={expire} />;
+    page = <Automation cards={cardList} onChanged={bump} onSessionExpired={expire} />;
   } else if (path === "/perfil/notificacoes") {
     page = <Notifications />;
   } else if (path === "/perfil/privacidade") {

@@ -1,19 +1,25 @@
 import { useCallback, useState } from "react";
 
-import { api, API_BASE_URL, type ApiToken } from "../../api";
+import { api, API_BASE_URL, type ApiToken, type Card, type IngestEvent } from "../../api";
+import { TransactionForm } from "../../components/TransactionForm";
 import { useLoad } from "../../useLoad";
-import { automationStatus, BackToProfile, whenLabel } from "./shared";
+import { automationStatus, BackToProfile, isPending, summarizePayload, whenLabel } from "./shared";
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
-export function Automation({ onSessionExpired }: { onSessionExpired: () => void }) {
+type Props = { cards: Card[]; onChanged: () => void; onSessionExpired: () => void };
+
+export function Automation({ cards, onChanged, onSessionExpired }: Props) {
   const load = useCallback(() => api.apiTokens(), []);
   const tokens = useLoad(load, onSessionExpired);
+  const loadEvents = useCallback(() => api.ingestEvents(), []);
+  const events = useLoad(loadEvents, onSessionExpired);
+  const [registering, setRegistering] = useState<IngestEvent | null>(null);
   const [created, setCreated] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [platform, setPlatform] = useState<"iphone" | "android">(isIOS ? "iphone" : "android");
   const endpoint = `${API_BASE_URL}/ingest`;
-  const status = automationStatus(tokens.data);
+  const status = automationStatus(tokens.data, events.data);
 
   async function create() {
     const result = await api.createApiToken(isIOS ? "iPhone" : "Telemóvel");
@@ -47,6 +53,12 @@ export function Automation({ onSessionExpired }: { onSessionExpired: () => void 
           <span className="status-dot" aria-hidden="true" />
           <span>
             <strong>{status.text}</strong>
+            {status.tone === "alert" && (
+              <small className="block">
+                A Pocket recebeu estes pedidos mas não os percebeu. Regista-os à mão abaixo e revê
+                as instruções do Atalho.
+              </small>
+            )}
             {status.tone === "waiting" && (
               <small className="block">
                 Faz um pagamento com Apple Pay. Se em poucos segundos não aparecer em Movimentos,
@@ -105,6 +117,47 @@ export function Automation({ onSessionExpired }: { onSessionExpired: () => void 
         )}
       </div>
 
+      {(events.data ?? []).length > 0 && (
+        <div className="card">
+          <h2>Últimos pedidos</h2>
+          <ul className="ingest-list">
+            {(events.data ?? []).map((event) => {
+              const summary = summarizePayload(event.payload);
+              const pending = isPending(event);
+              return (
+                <li key={event.id} className={pending ? "pending" : undefined}>
+                  <span
+                    className={`status-dot ${event.expense_id ? "on" : STATUS_TONE[event.status]}`}
+                    aria-hidden="true"
+                  />
+                  <span className="ingest-text">
+                    <strong>{summary.text}</strong>
+                    <small className="muted">
+                      {whenLabel(event.created_at)} ·{" "}
+                      {event.status === "failed"
+                        ? event.expense_id
+                          ? "registado à mão"
+                          : "não registado"
+                        : STATUS_LABEL[event.status]}
+                    </small>
+                    {pending && event.error && <small className="error">{event.error}</small>}
+                  </span>
+                  {pending && (
+                    <button
+                      type="button"
+                      className="small-button"
+                      onClick={() => setRegistering(event)}
+                    >
+                      Registar
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
       <div className="card">
         <h2>Como ligar</h2>
         <div className="segmented" role="tablist" aria-label="Telemóvel">
@@ -141,6 +194,10 @@ export function Automation({ onSessionExpired }: { onSessionExpired: () => void 
               <code>card</code> = Cartão ou passe. Toca em cada variável e escolhe a propriedade: se
               ficar “Input do atalho”, vai a transação inteira e a Pocket não a percebe.
             </li>
+            <li>
+              Acrescenta <code>external_id</code> = Data atual, no formato ISO 8601. Assim, se o
+              Atalho enviar o mesmo pagamento duas vezes, a Pocket só o regista uma.
+            </li>
             <li>Faz um pagamento de teste e confirma que aparece em Movimentos com ⚡.</li>
           </ol>
         ) : (
@@ -158,6 +215,47 @@ export function Automation({ onSessionExpired }: { onSessionExpired: () => void 
           </ol>
         )}
       </div>
+
+      {registering && (
+        <TransactionForm
+          expense={null}
+          cards={cards}
+          title="Registar pagamento"
+          prefill={(() => {
+            const summary = summarizePayload(registering.payload);
+            return {
+              amount: summary.amount,
+              merchant: summary.merchant,
+              date: localDate(registering.created_at),
+            };
+          })()}
+          onClose={() => setRegistering(null)}
+          onSave={async (input) => {
+            await api.registerIngestEvent(registering.id, input);
+            events.reload();
+            onChanged();
+          }}
+        />
+      )}
     </section>
   );
 }
+
+/** Dia do pedido no fuso do telemóvel, no formato do campo de data. */
+function localDate(iso: string): string {
+  const day = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+}
+
+const STATUS_TONE: Record<IngestEvent["status"], string> = {
+  created: "on",
+  duplicate: "off",
+  failed: "alert",
+};
+
+const STATUS_LABEL: Record<IngestEvent["status"], string> = {
+  created: "registado",
+  duplicate: "repetido, ignorado",
+  failed: "não registado",
+};
