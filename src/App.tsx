@@ -1,7 +1,7 @@
 import { CreditCard, Home, List, Plus, User } from "lucide-react";
 import { useCallback, useState } from "react";
 
-import { api, type Scope } from "./api";
+import { api } from "./api";
 import { TransactionForm } from "./components/TransactionForm";
 import { Budgets } from "./pages/Budgets";
 import { Cards } from "./pages/Cards";
@@ -10,6 +10,9 @@ import { Login } from "./pages/Login";
 import { Movements } from "./pages/Movements";
 import { hasSeenOnboarding, Onboarding } from "./pages/Onboarding";
 import { Profile } from "./pages/Profile";
+import { Automation } from "./pages/profile/Automation";
+import { Notifications } from "./pages/profile/Notifications";
+import { Privacy } from "./pages/profile/Privacy";
 import { navigate, useRoute } from "./router";
 import { clearSession, loadSession, saveSession, type Session } from "./session";
 import { useLoad } from "./useLoad";
@@ -27,6 +30,9 @@ const TITLES: Record<string, string> = {
   "/despesas": "Movimentos",
   "/cartoes": "Cartões",
   "/perfil": "Perfil",
+  "/perfil/automacao": "Registo automático",
+  "/perfil/notificacoes": "Notificações",
+  "/perfil/privacidade": "Privacidade e conta",
   "/orcamentos": "Orçamentos",
 };
 
@@ -53,7 +59,6 @@ function Shell({
   onSession: (session: Session | null) => void;
   path: string;
 }) {
-  const [scope, setScope] = useState<Scope>("mine");
   const [version, setVersion] = useState(0);
   const [adding, setAdding] = useState(false);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
@@ -75,23 +80,14 @@ function Shell({
   }
 
   const firstName = session.user.name?.split(" ")[0] ?? session.user.email?.split("@")[0];
-  const userId = session.user.id;
 
   let page;
   if (path === "/movimentos" || path === "/despesas") {
     page = (
-      <Movements
-        userId={userId}
-        cards={cardList}
-        scope={scope}
-        version={version}
-        onScopeChange={setScope}
-        onChanged={bump}
-        onSessionExpired={expire}
-      />
+      <Movements cards={cardList} version={version} onChanged={bump} onSessionExpired={expire} />
     );
   } else if (path === "/cartoes") {
-    page = <Cards cards={cardList} userId={userId} loading={cards.loading} onChanged={bump} />;
+    page = <Cards cards={cardList} loading={cards.loading} onChanged={bump} />;
   } else if (path === "/perfil") {
     page = (
       <Profile
@@ -105,18 +101,16 @@ function Shell({
         onSessionExpired={expire}
       />
     );
+  } else if (path === "/perfil/automacao") {
+    page = <Automation onSessionExpired={expire} />;
+  } else if (path === "/perfil/notificacoes") {
+    page = <Notifications />;
+  } else if (path === "/perfil/privacidade") {
+    page = <Privacy onLogout={logout} />;
   } else if (path === "/orcamentos") {
     page = <Budgets onSessionExpired={expire} />;
   } else {
-    page = (
-      <Dashboard
-        scope={scope}
-        cards={cardList}
-        version={version}
-        onScopeChange={setScope}
-        onSessionExpired={expire}
-      />
-    );
+    page = <Dashboard cards={cardList} version={version} onSessionExpired={expire} />;
   }
 
   return (
@@ -149,7 +143,11 @@ function Shell({
           <Plus size={26} strokeWidth={2.5} />
         </button>
         {TABS.slice(2).map((tab) => (
-          <TabLink key={tab.path} tab={tab} active={path === tab.path} />
+          <TabLink
+            key={tab.path}
+            tab={tab}
+            active={path === tab.path || path.startsWith(`${tab.path}/`)}
+          />
         ))}
       </nav>
       {adding && (

@@ -6,7 +6,6 @@ import { MerchantAvatar } from "./MerchantAvatar";
 type Props = {
   items: Expense[];
   cards: Card[];
-  userId: number;
   onSelect: (expense: Expense) => void;
 };
 
@@ -14,7 +13,7 @@ function title(expense: Expense): string {
   return expense.merchant || expense.description || CATEGORY_LABELS[expense.category];
 }
 
-export function TransactionList({ items, cards, userId, onSelect }: Props) {
+export function TransactionList({ items, cards, onSelect }: Props) {
   const cardsById = new Map(cards.map((card) => [card.id, card]));
   const days = new Map<string, Expense[]>();
   for (const item of items) {
@@ -44,9 +43,6 @@ export function TransactionList({ items, cards, userId, onSelect }: Props) {
                 const details = [
                   CATEGORY_LABELS[item.category],
                   card ? `${card.name}${card.last4 ? ` ·${card.last4}` : ""}` : null,
-                  item.visibility === "shared" && item.user_id !== userId
-                    ? item.user.name || item.user.email || "outro membro"
-                    : null,
                 ].filter(Boolean);
                 return (
                   <li key={item.id}>
@@ -59,7 +55,6 @@ export function TransactionList({ items, cards, userId, onSelect }: Props) {
                         <strong>{title(item)}</strong>
                         <small>
                           {details.join(" · ")}
-                          {item.visibility === "shared" && <span className="badge">Casa</span>}
                           {item.source !== "manual" && (
                             <span className="badge auto" title="Registado automaticamente">
                               ⚡

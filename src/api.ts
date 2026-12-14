@@ -3,21 +3,11 @@ import { CACHE_PREFIX, clearSession, loadSession, type Profile, type Session } f
 
 const API_URL = (import.meta.env.VITE_API_URL as string).replace(/\/$/, "");
 
-export type Visibility = "personal" | "shared";
-
-export type Scope = "mine" | "household";
-
-export type Member = { id: number; name: string | null; email: string | null };
-
-export type Household = { id: number; name: string; members: Member[] };
-
 export type Source = "manual" | "whatsapp" | "shortcut" | "notification" | "csv" | "bank";
 
 export type Expense = {
   id: number;
   user_id: number;
-  user: Member;
-  visibility: Visibility;
   kind: Kind;
   source: Source;
   amount: string;
@@ -37,7 +27,6 @@ export type ExpenseInput = {
   card_id: number | null;
   kind: Kind;
   date: string;
-  visibility: Visibility;
 };
 
 export type CardType = "debit" | "credit" | "meal" | "prepaid";
@@ -50,7 +39,6 @@ export type CardInput = {
   type: CardType;
   network: CardNetwork;
   color: string;
-  is_shared: boolean;
 };
 
 export type Card = CardInput & {
@@ -198,20 +186,17 @@ export async function requestLoginLink(email: string): Promise<void> {
 
 export const api = {
   logout: () => request<void>("/auth/logout", { method: "POST" }),
-  household: () => request<Household>("/me/household"),
-  summary: (year: number, month: number, scope: Scope) =>
-    request<Summary>(`/me/summary?year=${year}&month=${month}&scope=${scope}`),
-  history: (scope: Scope, months = 6) =>
-    request<MonthTotal[]>(`/me/history?months=${months}&scope=${scope}`),
+  summary: (year: number, month: number) =>
+    request<Summary>(`/me/summary?year=${year}&month=${month}`),
+  history: (months = 6) => request<MonthTotal[]>(`/me/history?months=${months}`),
   expenses: (params: {
     from?: string;
     to?: string;
     category?: Category | "";
     kind?: Kind | "";
     cardId?: number;
-    scope: Scope;
   }) => {
-    const query = new URLSearchParams({ limit: "500", scope: params.scope });
+    const query = new URLSearchParams({ limit: "500" });
     if (params.from) query.set("date_from", params.from);
     if (params.to) query.set("date_to", params.to);
     if (params.category) query.set("category", params.category);

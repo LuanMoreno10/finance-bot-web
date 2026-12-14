@@ -2,7 +2,6 @@ import { persistNative } from "./native";
 
 export type Profile = {
   id: number;
-  household_id: number;
   email: string | null;
   name: string | null;
   phone_number: string | null;

@@ -50,12 +50,7 @@ const PLANS = [
     name: "Pro",
     price: "2,99 €/mês",
     note: "ou 24,99 €/ano",
-    features: [
-      "Cartões ilimitados",
-      "Registo automático",
-      "Casa partilhada",
-      "Orçamentos e alertas",
-    ],
+    features: ["Cartões ilimitados", "Registo automático", "Orçamentos e alertas"],
     highlight: "Grátis no acesso antecipado",
   },
 ];
