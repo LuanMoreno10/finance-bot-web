@@ -16,7 +16,7 @@ const NETWORK_LABELS: Record<Card["network"], string> = {
 };
 
 type Props = {
-  card: Pick<Card, "name" | "issuer" | "last4" | "type" | "network" | "color" | "is_shared"> &
+  card: Pick<Card, "name" | "issuer" | "last4" | "type" | "network" | "color"> &
     Partial<Pick<Card, "month_spent" | "month_income">>;
   onClick?: () => void;
   compact?: boolean;
@@ -36,10 +36,7 @@ export function CardVisual({ card, onClick, compact = false }: Props) {
     >
       <div className="wallet-card-top">
         <span>{card.issuer || card.name}</span>
-        <span className="wallet-card-type">
-          {TYPE_LABELS[card.type]}
-          {card.is_shared ? " · Casa" : ""}
-        </span>
+        <span className="wallet-card-type">{TYPE_LABELS[card.type]}</span>
       </div>
       {!compact && <div className="wallet-card-chip" aria-hidden="true" />}
       <div className="wallet-card-bottom">

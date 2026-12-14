@@ -11,33 +11,30 @@ import {
   YAxis,
 } from "recharts";
 
-import { api, type Card, type Scope } from "../api";
+import { api, type Card } from "../api";
 import { BudgetBar } from "../components/BudgetBar";
 import { CardVisual } from "../components/CardVisual";
 import { MonthPicker } from "../components/MonthPicker";
-import { ScopeSwitch } from "../components/ScopeSwitch";
 import { CATEGORY_COLORS, CATEGORY_LABELS } from "../categories";
 import { currentMonth, formatMoney, MONTH_NAMES } from "../format";
 import { navigate } from "../router";
 import { useLoad } from "../useLoad";
 
 type Props = {
-  scope: Scope;
   cards: Card[];
   version: number;
-  onScopeChange: (scope: Scope) => void;
   onSessionExpired: () => void;
 };
 
-export function Dashboard({ scope, cards, version, onScopeChange, onSessionExpired }: Props) {
+export function Dashboard({ cards, version, onSessionExpired }: Props) {
   const [month, setMonth] = useState(currentMonth);
   const loadSummary = useCallback(
-    () => api.summary(month.year, month.month, scope),
+    () => api.summary(month.year, month.month),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [month, scope, version],
+    [month, version],
   );
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const loadHistory = useCallback(() => api.history(scope, 6), [scope, version]);
+  const loadHistory = useCallback(() => api.history(6), [version]);
   const summary = useLoad(loadSummary, onSessionExpired);
   const history = useLoad(loadHistory, onSessionExpired);
 
@@ -54,7 +51,6 @@ export function Dashboard({ scope, cards, version, onScopeChange, onSessionExpir
   return (
     <section>
       <MonthPicker value={month} onChange={setMonth} />
-      <ScopeSwitch value={scope} onChange={onScopeChange} />
       {summary.error && <p className="error">{summary.error}</p>}
 
       <div className="hero card">
@@ -141,21 +137,19 @@ export function Dashboard({ scope, cards, version, onScopeChange, onSessionExpir
         )}
       </div>
 
-      {scope === "mine" && (
-        <div className="card">
-          <div className="card-head">
-            <h2>Orçamentos</h2>
-            <button type="button" className="link" onClick={() => navigate("/orcamentos")}>
-              Gerir
-            </button>
-          </div>
-          {(data?.budgets ?? []).length === 0 ? (
-            <p className="muted">Ainda não definiste orçamentos.</p>
-          ) : (
-            data!.budgets.map((budget) => <BudgetBar key={budget.category} budget={budget} />)
-          )}
+      <div className="card">
+        <div className="card-head">
+          <h2>Orçamentos</h2>
+          <button type="button" className="link" onClick={() => navigate("/orcamentos")}>
+            Gerir
+          </button>
         </div>
-      )}
+        {(data?.budgets ?? []).length === 0 ? (
+          <p className="muted">Ainda não definiste orçamentos.</p>
+        ) : (
+          data!.budgets.map((budget) => <BudgetBar key={budget.category} budget={budget} />)
+        )}
+      </div>
 
       <div className="card">
         <div className="card-head">

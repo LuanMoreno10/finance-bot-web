@@ -1,8 +1,7 @@
 import { useCallback, useState } from "react";
 
-import { api, type Card, type Expense, type Scope } from "../api";
+import { api, type Card, type Expense } from "../api";
 import { MonthPicker } from "../components/MonthPicker";
-import { ScopeSwitch } from "../components/ScopeSwitch";
 import { TransactionForm } from "../components/TransactionForm";
 import { TransactionList } from "../components/TransactionList";
 import { CATEGORIES, CATEGORY_LABELS, type Category, type Kind } from "../categories";
@@ -10,11 +9,8 @@ import { currentMonth, formatMoney, monthBounds } from "../format";
 import { useLoad } from "../useLoad";
 
 type Props = {
-  userId: number;
   cards: Card[];
-  scope: Scope;
   version: number;
-  onScopeChange: (scope: Scope) => void;
   onChanged: () => void;
   onSessionExpired: () => void;
 };
@@ -25,15 +21,7 @@ const KIND_OPTIONS: { value: Kind | ""; label: string }[] = [
   { value: "income", label: "Entradas" },
 ];
 
-export function Movements({
-  userId,
-  cards,
-  scope,
-  version,
-  onScopeChange,
-  onChanged,
-  onSessionExpired,
-}: Props) {
+export function Movements({ cards, version, onChanged, onSessionExpired }: Props) {
   const [month, setMonth] = useState(currentMonth);
   const [category, setCategory] = useState<Category | "">("");
   const [kind, setKind] = useState<Kind | "">("");
@@ -45,9 +33,9 @@ export function Movements({
 
   const load = useCallback(() => {
     const { from, to } = monthBounds(month);
-    return api.expenses({ from, to, category, kind, cardId: cardId || undefined, scope });
+    return api.expenses({ from, to, category, kind, cardId: cardId || undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [month, category, kind, cardId, scope, version]);
+  }, [month, category, kind, cardId, version]);
   const { data, error, loading, reload } = useLoad(load, onSessionExpired);
 
   const items = data ?? [];
@@ -59,7 +47,6 @@ export function Movements({
   return (
     <section>
       <MonthPicker value={month} onChange={setMonth} />
-      <ScopeSwitch value={scope} onChange={onScopeChange} />
       <div className="segmented" role="tablist" aria-label="Tipo de movimento">
         {KIND_OPTIONS.map((option) => (
           <button
@@ -117,13 +104,12 @@ export function Movements({
           <p className="muted">Toca em + para registar, ou liga a automação no Perfil.</p>
         </div>
       )}
-      <TransactionList items={items} cards={cards} userId={userId} onSelect={setEditing} />
+      <TransactionList items={items} cards={cards} onSelect={setEditing} />
 
       {editing && (
         <TransactionForm
           expense={editing}
           cards={cards}
-          readOnly={editing.user_id !== userId}
           onClose={() => setEditing(null)}
           onSave={async (input) => {
             await api.updateExpense(editing.id, input);

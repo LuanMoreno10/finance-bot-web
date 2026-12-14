@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-import type { Card, Expense, ExpenseInput, Visibility } from "../api";
+import type { Card, Expense, ExpenseInput } from "../api";
 import {
   CATEGORY_LABELS,
   EXPENSE_CATEGORIES,
@@ -13,7 +13,6 @@ import { todayIso } from "../format";
 type Props = {
   expense: Expense | null;
   cards: Card[];
-  readOnly?: boolean;
   onSave: (input: ExpenseInput) => Promise<void>;
   onDelete?: () => Promise<void>;
   onClose: () => void;
@@ -27,14 +26,7 @@ const SOURCE_LABELS: Record<string, string> = {
   bank: "Importado do banco",
 };
 
-export function TransactionForm({
-  expense,
-  cards,
-  readOnly = false,
-  onSave,
-  onDelete,
-  onClose,
-}: Props) {
+export function TransactionForm({ expense, cards, onSave, onDelete, onClose }: Props) {
   const [kind, setKind] = useState<Kind>(expense?.kind ?? "expense");
   const [amount, setAmount] = useState(expense ? expense.amount : "");
   const [merchant, setMerchant] = useState(expense?.merchant ?? "");
@@ -42,7 +34,6 @@ export function TransactionForm({
   const [cardId, setCardId] = useState<number | null>(expense?.card_id ?? null);
   const [description, setDescription] = useState(expense?.description ?? "");
   const [date, setDate] = useState(expense?.date ?? todayIso());
-  const [visibility, setVisibility] = useState<Visibility>(expense?.visibility ?? "personal");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -83,34 +74,21 @@ export function TransactionForm({
         card_id: cardId,
         description: description.trim() || null,
         date,
-        visibility,
       }),
     );
   }
 
-  const title = readOnly
-    ? "Movimento da casa"
-    : expense
-      ? "Editar movimento"
-      : kind === "income"
-        ? "Nova entrada"
-        : "Nova saída";
+  const title = expense ? "Editar movimento" : kind === "income" ? "Nova entrada" : "Nova saída";
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <form className="sheet" onClick={(event) => event.stopPropagation()} onSubmit={submit}>
         <div className="sheet-handle" />
         <h2>{title}</h2>
-        {readOnly && expense && (
-          <p className="muted">
-            Criado por {expense.user.name || expense.user.email || "outro membro"}. Só quem o criou
-            o pode alterar.
-          </p>
-        )}
         {expense && SOURCE_LABELS[expense.source] && (
           <p className="muted small">⚡ {SOURCE_LABELS[expense.source]}</p>
         )}
-        <fieldset disabled={readOnly}>
+        <fieldset>
           <div className="segmented kind-switch" role="tablist" aria-label="Tipo de movimento">
             <button
               type="button"
@@ -197,18 +175,10 @@ export function TransactionForm({
               />
             </label>
           </div>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={visibility === "shared"}
-              onChange={(e) => setVisibility(e.target.checked ? "shared" : "personal")}
-            />
-            Partilhar com a casa
-          </label>
         </fieldset>
         {error && <p className="error">{error}</p>}
         <div className="actions">
-          {onDelete && !readOnly && (
+          {onDelete && (
             <button
               type="button"
               className="danger"
@@ -219,13 +189,11 @@ export function TransactionForm({
             </button>
           )}
           <button type="button" className="secondary" onClick={onClose} disabled={busy}>
-            {readOnly ? "Fechar" : "Cancelar"}
+            Cancelar
           </button>
-          {!readOnly && (
-            <button type="submit" disabled={busy}>
-              Guardar
-            </button>
-          )}
+          <button type="submit" disabled={busy}>
+            Guardar
+          </button>
         </div>
       </form>
     </div>

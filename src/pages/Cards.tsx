@@ -14,17 +14,15 @@ const EMPTY: CardInput = {
   type: "debit",
   network: "visa",
   color: COLORS[0],
-  is_shared: false,
 };
 
 type Props = {
   cards: Card[];
-  userId: number;
   loading: boolean;
   onChanged: () => void;
 };
 
-export function Cards({ cards, userId, loading, onChanged }: Props) {
+export function Cards({ cards, loading, onChanged }: Props) {
   const [editing, setEditing] = useState<Card | "new" | null>(null);
 
   return (
@@ -54,11 +52,9 @@ export function Cards({ cards, userId, loading, onChanged }: Props) {
                 <small className="muted">
                   −{formatMoney(card.month_spent)} · +{formatMoney(card.month_income)}
                 </small>
-                {card.user_id === userId && (
-                  <button type="button" className="link" onClick={() => setEditing(card)}>
-                    Editar
-                  </button>
-                )}
+                <button type="button" className="link" onClick={() => setEditing(card)}>
+                  Editar
+                </button>
               </li>
             ))}
           </ul>
@@ -196,14 +192,6 @@ function CardForm({
             />
           ))}
         </div>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={value.is_shared}
-            onChange={(e) => set("is_shared", e.target.checked)}
-          />
-          Cartão da casa (os outros membros também o veem)
-        </label>
         {error && <p className="error">{error}</p>}
         <div className="actions">
           {card && (
