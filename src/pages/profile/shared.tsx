@@ -62,7 +62,6 @@ const PUSH_STATUS: Record<PushState, Status> = {
   off: { tone: "off", text: "Desligadas" },
   denied: { tone: "off", text: "Bloqueadas nas definições" },
   "needs-install": { tone: "off", text: "Precisa da app no ecrã principal" },
-  native: { tone: "off", text: "Chegam numa próxima versão" },
   unsupported: { tone: "off", text: "Este browser não as recebe" },
   "server-off": { tone: "off", text: "Ainda não ligadas no servidor" },
 };

@@ -1,9 +1,12 @@
 import { useState } from "react";
 
 import { api } from "../../api";
+import { Sessions } from "./Sessions";
 import { BackToProfile } from "./shared";
 
-export function Privacy({ onLogout }: { onLogout: () => void }) {
+type Props = { onLogout: () => void; onSessionExpired: () => void };
+
+export function Privacy({ onLogout, onSessionExpired }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   async function exportData() {
@@ -47,6 +50,8 @@ export function Privacy({ onLogout }: { onLogout: () => void }) {
     <section className="profile">
       <BackToProfile />
       {error && <p className="error">{error}</p>}
+
+      <Sessions onSessionExpired={onSessionExpired} />
 
       <div className="card menu">
         <button type="button" onClick={exportData}>

@@ -1,5 +1,12 @@
 import type { Category, Kind } from "./categories";
-import { CACHE_PREFIX, clearSession, loadSession, type Profile, type Session } from "./session";
+import {
+  CACHE_PREFIX,
+  clearSession,
+  loadSession,
+  type Profile,
+  type ProfileChanges,
+  type Session,
+} from "./session";
 
 const API_URL = (import.meta.env.VITE_API_URL as string).replace(/\/$/, "");
 
@@ -88,7 +95,37 @@ export type Summary = {
 
 export type MonthTotal = { year: number; month: number; total: string; income: string };
 
-export type PushStatus = { enabled: boolean; public_key: string | null; devices: number };
+export type PushStatus = {
+  enabled: boolean;
+  public_key: string | null;
+  devices: number;
+  ios: boolean;
+  android: boolean;
+};
+
+export type ActiveSession = {
+  id: number;
+  device: string | null;
+  created_at: string;
+  last_used_at: string | null;
+  expires_at: string;
+  current: boolean;
+};
+
+export type Subscription = {
+  name: string;
+  category: Category;
+  amount: string;
+  months: number;
+  last_date: string;
+  next_date: string;
+};
+
+export type Subscriptions = {
+  items: Subscription[];
+  monthly_total: string;
+  yearly_total: string;
+};
 
 export const API_BASE_URL = API_URL;
 
@@ -227,8 +264,13 @@ export const api = {
   deleteBudget: (category: Category) =>
     request<void>(`/me/budgets/${category}`, { method: "DELETE" }),
   profile: () => request<Profile>("/me"),
-  updateProfile: (name: string | null) =>
-    request<Profile>("/me", { method: "PATCH", body: JSON.stringify({ name }) }),
+  updateProfile: (changes: ProfileChanges) =>
+    request<Profile>("/me", { method: "PATCH", body: JSON.stringify(changes) }),
+  sessions: () => request<ActiveSession[]>("/me/sessions"),
+  endSession: (id: number) => request<void>(`/me/sessions/${id}`, { method: "DELETE" }),
+  endOtherSessions: () =>
+    request<{ revoked: number }>("/me/sessions/revoke-others", { method: "POST" }),
+  subscriptions: () => request<Subscriptions>("/me/subscriptions"),
   deleteAccount: () => request<void>("/me", { method: "DELETE" }),
   logoutEverywhere: () => request<void>("/me/sessions", { method: "DELETE" }),
   exportData: () => request<unknown>("/me/export"),
@@ -259,5 +301,12 @@ export const api = {
     }),
   removePushSubscription: (endpoint: string) =>
     request<void>("/me/push/unsubscribe", { method: "POST", body: JSON.stringify({ endpoint }) }),
+  registerDevice: (platform: "ios" | "android", token: string) =>
+    request<void>("/me/push/devices", {
+      method: "POST",
+      body: JSON.stringify({ platform, token }),
+    }),
+  removeDevice: (token: string) =>
+    request<void>("/me/push/devices/remove", { method: "POST", body: JSON.stringify({ token }) }),
   testPush: () => request<{ delivered: number }>("/me/push/test", { method: "POST" }),
 };

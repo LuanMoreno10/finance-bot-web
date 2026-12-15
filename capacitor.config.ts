@@ -7,6 +7,10 @@ const config: CapacitorConfig = {
   appName: "Pocket",
   webDir: "dist",
   plugins: {
+    PushNotifications: {
+      // Mostrar a notificação mesmo com a app aberta.
+      presentationOptions: ["badge", "sound", "banner", "list"],
+    },
     SplashScreen: {
       launchShowDuration: 600,
       backgroundColor: "#4f46e5",
