@@ -4,9 +4,15 @@ export type Profile = {
   id: number;
   email: string | null;
   name: string | null;
-  phone_number: string | null;
   created_at?: string | null;
+  push_hide_amounts?: boolean;
+  push_budget_alerts?: boolean;
+  push_monthly_summary?: boolean;
 };
+
+export type ProfileChanges = Partial<
+  Pick<Profile, "name" | "push_hide_amounts" | "push_budget_alerts" | "push_monthly_summary">
+>;
 
 export type Session = { accessToken: string; expiresAt: string; user: Profile };
 

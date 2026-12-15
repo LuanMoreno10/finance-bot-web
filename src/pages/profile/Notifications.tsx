@@ -1,24 +1,59 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { api } from "../../api";
+import { isNative } from "../../native";
 import { disablePush, enablePush, readPushState, type PushState } from "../../push";
+import type { Profile, ProfileChanges } from "../../session";
+import { useLoad } from "../../useLoad";
 import { BackToProfile, pushStatus } from "./shared";
 
 const HINTS: Partial<Record<PushState, string>> = {
-  native: "Na app instalada pela App Store as notificações chegam numa próxima versão.",
   "needs-install":
     "No iPhone, adiciona a Pocket ao ecrã principal (Partilhar › Adicionar ao ecrã principal) e abre-a por lá para ativar as notificações.",
   unsupported: "Este browser não recebe notificações.",
-  "server-off": "As notificações ainda não estão ligadas no servidor.",
+  "server-off": isNative
+    ? "As notificações desta app ainda não estão ligadas no servidor."
+    : "As notificações ainda não estão ligadas no servidor.",
   denied:
     "Bloqueaste as notificações da Pocket. Ativa-as em Definições › Notificações › Pocket e volta aqui.",
 };
 
-export function Notifications() {
+type Preference = keyof Pick<
+  Profile,
+  "push_budget_alerts" | "push_monthly_summary" | "push_hide_amounts"
+>;
+
+const PREFERENCES: { key: Preference; label: string; detail: string }[] = [
+  {
+    key: "push_budget_alerts",
+    label: "Alertas de orçamento",
+    detail: "Quando chegas aos 80 % e quando passas o orçamento de uma categoria.",
+  },
+  {
+    key: "push_monthly_summary",
+    label: "Resumo do mês",
+    detail: "No dia 1: quanto gastaste, a comparação com o mês anterior e o que mais subiu.",
+  },
+  {
+    key: "push_hide_amounts",
+    label: "Esconder valores",
+    detail: "O ecrã bloqueado não mostra quanto nem onde pagaste.",
+  },
+];
+
+type Props = {
+  onProfileChange: (profile: Profile) => void;
+  onSessionExpired: () => void;
+};
+
+export function Notifications({ onProfileChange, onSessionExpired }: Props) {
   const [state, setState] = useState<PushState>("loading");
   const [publicKey, setPublicKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const loadProfile = useCallback(() => api.profile(), []);
+  const profile = useLoad(loadProfile, onSessionExpired);
+  const [saving, setSaving] = useState<Preference | null>(null);
   const status = pushStatus(state);
 
   useEffect(() => {
@@ -52,6 +87,20 @@ export function Notifications() {
     );
   }
 
+  async function toggle(key: Preference, value: boolean) {
+    setSaving(key);
+    try {
+      const changes: ProfileChanges = { [key]: value };
+      const updated = await api.updateProfile(changes);
+      profile.reload();
+      onProfileChange(updated);
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : "Não foi possível guardar.");
+    } finally {
+      setSaving(null);
+    }
+  }
+
   return (
     <section className="profile">
       <BackToProfile />
@@ -66,7 +115,7 @@ export function Notifications() {
 
       <div className="card">
         {HINTS[state] && <p className="muted">{HINTS[state]}</p>}
-        {state === "off" && publicKey && (
+        {state === "off" && (
           <button type="button" disabled={busy} onClick={() => run(() => enablePush(publicKey))}>
             Ativar notificações
           </button>
@@ -87,6 +136,33 @@ export function Notifications() {
           </div>
         )}
         {note && <p className="muted">{note}</p>}
+      </div>
+
+      <div className="card">
+        <h2>O que recebes</h2>
+        <ul className="toggle-list">
+          {PREFERENCES.map(({ key, label, detail }) => {
+            const checked = profile.data?.[key] ?? key !== "push_hide_amounts";
+            return (
+              <li key={key}>
+                <label>
+                  <span>
+                    <strong>{label}</strong>
+                    <small className="muted block">{detail}</small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    className="switch"
+                    checked={checked}
+                    disabled={!profile.data || saving === key}
+                    onChange={(event) => toggle(key, event.target.checked)}
+                  />
+                </label>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

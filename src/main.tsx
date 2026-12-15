@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { wakeApi } from "./api";
 import { App } from "./App";
 import { isNative, restoreNativeStorage, setupNativeShell } from "./native";
+import { initNativePush } from "./nativePush";
 import "./styles.css";
 
 async function start() {
@@ -16,6 +17,7 @@ async function start() {
     </StrictMode>,
   );
   setupNativeShell();
+  initNativePush();
 }
 
 start();

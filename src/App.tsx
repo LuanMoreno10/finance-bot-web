@@ -2,6 +2,7 @@ import { CreditCard, Home, List, Plus, User } from "lucide-react";
 import { useCallback, useState } from "react";
 
 import { api } from "./api";
+import { forgetNativeDevice } from "./nativePush";
 import { TransactionForm } from "./components/TransactionForm";
 import { Budgets } from "./pages/Budgets";
 import { Cards } from "./pages/Cards";
@@ -13,6 +14,7 @@ import { Profile } from "./pages/Profile";
 import { Automation } from "./pages/profile/Automation";
 import { Notifications } from "./pages/profile/Notifications";
 import { Privacy } from "./pages/profile/Privacy";
+import { Subscriptions } from "./pages/Subscriptions";
 import { navigate, useRoute } from "./router";
 import { clearSession, loadSession, saveSession, type Session } from "./session";
 import { useLoad } from "./useLoad";
@@ -33,6 +35,7 @@ const TITLES: Record<string, string> = {
   "/perfil/automacao": "Registo automático",
   "/perfil/notificacoes": "Notificações",
   "/perfil/privacidade": "Privacidade e conta",
+  "/perfil/subscricoes": "Subscrições",
   "/orcamentos": "Orçamentos",
 };
 
@@ -74,9 +77,16 @@ function Shell({
   const cardList = cards.data ?? [];
 
   async function logout() {
+    await forgetNativeDevice();
     await api.logout().catch(() => undefined);
     expire();
     navigate("/login");
+  }
+
+  function updateProfile(user: Session["user"]) {
+    const next = { ...session, user: { ...session.user, ...user } };
+    saveSession(next);
+    onSession(next);
   }
 
   const firstName = session.user.name?.split(" ")[0] ?? session.user.email?.split("@")[0];
@@ -92,11 +102,7 @@ function Shell({
     page = (
       <Profile
         profile={session.user}
-        onProfileChange={(user) => {
-          const next = { ...session, user };
-          saveSession(next);
-          onSession(next);
-        }}
+        onProfileChange={updateProfile}
         onLogout={logout}
         onSessionExpired={expire}
       />
@@ -104,9 +110,11 @@ function Shell({
   } else if (path === "/perfil/automacao") {
     page = <Automation cards={cardList} onChanged={bump} onSessionExpired={expire} />;
   } else if (path === "/perfil/notificacoes") {
-    page = <Notifications />;
+    page = <Notifications onProfileChange={updateProfile} onSessionExpired={expire} />;
   } else if (path === "/perfil/privacidade") {
-    page = <Privacy onLogout={logout} />;
+    page = <Privacy onLogout={logout} onSessionExpired={expire} />;
+  } else if (path === "/perfil/subscricoes") {
+    page = <Subscriptions onSessionExpired={expire} />;
   } else if (path === "/orcamentos") {
     page = <Budgets onSessionExpired={expire} />;
   } else {

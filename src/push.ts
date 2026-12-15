@@ -1,10 +1,13 @@
-// Notificações push da Pocket (Web Push). No iPhone só funcionam com a app adicionada ao
-// ecrã principal (iOS 16.4 ou mais recente); no Android e no computador funcionam no browser.
+// Notificações push da Pocket.
+// - Web Push: no iPhone só com a app adicionada ao ecrã principal (iOS 16.4 ou mais recente);
+//   no Android e no computador funcionam no browser.
+// - App das lojas: notificações nativas, em nativePush.ts.
 import { api } from "./api";
 import { isNative } from "./native";
+import { disableNative, enableNative, readNativeState } from "./nativePush";
 
 export type PushState =
-  "loading" | "native" | "needs-install" | "unsupported" | "server-off" | "denied" | "off" | "on";
+  "loading" | "needs-install" | "unsupported" | "server-off" | "denied" | "off" | "on";
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
@@ -34,7 +37,7 @@ function keyToBytes(base64url: string): Uint8Array<ArrayBuffer> {
 }
 
 export async function readPushState(): Promise<{ state: PushState; publicKey: string | null }> {
-  if (isNative) return { state: "native", publicKey: null };
+  if (isNative) return { state: await readNativeState(), publicKey: null };
   if (!browserSupportsPush()) {
     return { state: isIOS && !isInstalled() ? "needs-install" : "unsupported", publicKey: null };
   }
@@ -48,7 +51,9 @@ export async function readPushState(): Promise<{ state: PushState; publicKey: st
   return { state: subscription ? "on" : "off", publicKey: status.public_key };
 }
 
-export async function enablePush(publicKey: string): Promise<PushState> {
+export async function enablePush(publicKey: string | null): Promise<PushState> {
+  if (isNative) return enableNative();
+  if (!publicKey) return "server-off";
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "denied" : "off";
 
@@ -67,6 +72,7 @@ export async function enablePush(publicKey: string): Promise<PushState> {
 }
 
 export async function disablePush(): Promise<PushState> {
+  if (isNative) return disableNative();
   const reg = await registration();
   const subscription = await reg?.pushManager.getSubscription();
   if (subscription) {

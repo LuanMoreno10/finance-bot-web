@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { api } from "../api";
+import { formatMoney } from "../format";
 import { readPushState, type PushState } from "../push";
 import { navigate } from "../router";
 import type { Profile as ProfileData } from "../session";
@@ -27,6 +28,9 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
   const tokens = useLoad(loadTokens, onSessionExpired);
   const loadEvents = useCallback(() => api.ingestEvents(), []);
   const events = useLoad(loadEvents, onSessionExpired);
+  const loadSubscriptions = useCallback(() => api.subscriptions(), []);
+  const subscriptions = useLoad(loadSubscriptions, onSessionExpired);
+  const subscriptionCount = subscriptions.data?.items.length ?? 0;
 
   useEffect(() => {
     readPushState()
@@ -39,7 +43,7 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
   async function saveName(event: FormEvent) {
     event.preventDefault();
     try {
-      const updated = await api.updateProfile(name.trim() || null);
+      const updated = await api.updateProfile({ name: name.trim() || null });
       onProfileChange({ ...profile, ...updated });
       setEditingName(false);
     } catch (err) {
@@ -107,6 +111,15 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
       <div className="card menu">
         <MenuLink label="Os meus cartões" onClick={() => navigate("/cartoes")} />
         <MenuLink label="Orçamentos mensais" onClick={() => navigate("/orcamentos")} />
+        <MenuLink
+          label="Subscrições"
+          detail={
+            subscriptions.data && subscriptionCount > 0
+              ? `${subscriptionCount} · ${formatMoney(subscriptions.data.monthly_total)} por mês`
+              : undefined
+          }
+          onClick={() => navigate("/perfil/subscricoes")}
+        />
         <MenuLink label="Privacidade e conta" onClick={() => navigate("/perfil/privacidade")} />
       </div>
 
@@ -151,10 +164,21 @@ function StatusRow({
   );
 }
 
-function MenuLink({ label, onClick }: { label: string; onClick: () => void }) {
+function MenuLink({
+  label,
+  detail,
+  onClick,
+}: {
+  label: string;
+  detail?: string;
+  onClick: () => void;
+}) {
   return (
     <button type="button" onClick={onClick}>
-      {label}
+      <span>
+        {label}
+        {detail && <small className="muted block">{detail}</small>}
+      </span>
       <ChevronRight size={18} className="muted" aria-hidden="true" />
     </button>
   );

@@ -46,6 +46,29 @@ Esse email entra sempre com esse código, sem receber email. Dá os dois aos rev
 3. Para a Google Play (25 USD, uma vez): **Build › Generate Signed App Bundle**. Guarda a *keystore* e a palavra-passe num sítio seguro: sem elas não consegues publicar atualizações.
 4. Na [Play Console](https://play.google.com/console), cria a app, carrega o `.aab` em *Teste interno* e preenche a *Segurança dos dados* com o mesmo que na Apple.
 
+## Notificações
+
+A app recebe notificações nativas: pagamentos do Atalho, falhas, alertas de orçamento e o resumo do mês. A API envia-as diretamente para a Apple (APNs) e para a Google (Firebase Cloud Messaging).
+
+### iPhone (APNs)
+
+1. Em [developer.apple.com](https://developer.apple.com/account/resources/authkeys/list) › *Keys* › **+**: dá-lhe um nome, ativa **Apple Push Notifications service (APNs)** e descarrega o ficheiro `.p8` (só dá para descarregar uma vez).
+2. No Render, define:
+   - `APNS_KEY`: o conteúdo do `.p8`, incluindo as linhas `-----BEGIN PRIVATE KEY-----` e `-----END PRIVATE KEY-----`.
+   - `APNS_KEY_ID`: o *Key ID* (10 caracteres) dessa chave.
+   - `APNS_TEAM_ID`: o *Team ID*, que aparece no canto superior direito de developer.apple.com.
+   - `APNS_SANDBOX=true` só enquanto testas com a app instalada pelo Xcode. As builds do TestFlight e da App Store usam produção, sem esta variável.
+3. O projeto já tem a autorização de notificações (`App/App.entitlements`). Com *Automatically manage signing*, o Xcode ativa as Push Notifications no identificador da app. Confirma em *Signing & Capabilities* que aparece **Push Notifications**.
+
+### Android (Firebase Cloud Messaging)
+
+1. Em [console.firebase.google.com](https://console.firebase.google.com) cria um projeto e acrescenta uma app **Android** com o identificador `pt.pocket.app`.
+2. Descarrega o `google-services.json` e põe-no em `android/app/`. Sem ele, a app compila mas não recebe notificações.
+3. Em *Project settings* › *Service accounts* › **Generate new private key**: descarrega o JSON da conta de serviço.
+4. No Render, define `FCM_SERVICE_ACCOUNT` com o conteúdo desse JSON, numa só linha. Este ficheiro é secreto: não o ponhas no Git.
+
+Depois, na app: Perfil › Notificações › **Ativar notificações** e **Enviar notificação de teste**.
+
 ## Depois de cada alteração
 
 1. `npm run native:sync` (compila e copia para `ios/` e `android/`).
