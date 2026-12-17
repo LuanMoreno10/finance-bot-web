@@ -3,15 +3,7 @@ import { useRef, useState } from "react";
 
 import { persistNative } from "../native";
 
-const KEY = "pocket.onboarded";
-
-export function hasSeenOnboarding(): boolean {
-  try {
-    return localStorage.getItem(KEY) === "1";
-  } catch {
-    return true;
-  }
-}
+import { ONBOARDING_KEY as KEY } from "../onboarding";
 
 function markSeen() {
   try {

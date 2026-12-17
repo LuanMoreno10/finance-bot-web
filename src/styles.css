@@ -1,31 +1,40 @@
 :root {
-  --bg: #f8fafc;
+  /* Identidade Pocket: verde-floresta sobre creme, inspirada em carteiras de pele. */
+  --bg: #f4f3ee;
   --card: #ffffff;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --hover: #f1f5f9;
-  --accent: #4f46e5;
-  --accent-soft: #eef2ff;
+  --text: #14211b;
+  --muted: #6b766f;
+  --border: #e5e3da;
+  --hover: #eeece4;
+  --accent: #1f4d3a;
+  --accent-soft: #e3ece6;
   --accent-contrast: #ffffff;
-  --ok: #16a34a;
-  --warning: #d97706;
-  --danger: #dc2626;
+  --hero-from: #2a5d46;
+  --hero-to: #12301f;
+  --mint: #b9e4c9;
+  --ok: #2f8f5b;
+  --warning: #c7811b;
+  --danger: #c2412d;
+  --shadow: 0 1px 2px rgb(20 33 27 / 4%), 0 8px 24px rgb(20 33 27 / 6%);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1220;
-    --card: #111a2c;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --border: #1e293b;
-    --hover: #1a2438;
-    --accent: #818cf8;
-    --accent-soft: #1e1b4b;
-    --accent-contrast: #0b1020;
-    --ok: #4ade80;
+    --bg: #0b1310;
+    --card: #121c17;
+    --text: #e6ece8;
+    --muted: #92a198;
+    --border: #213029;
+    --hover: #19251f;
+    --accent: #7fd1a0;
+    --accent-soft: #173126;
+    --accent-contrast: #0b1310;
+    --hero-from: #22513c;
+    --hero-to: #0f2a1d;
+    --mint: #b9e4c9;
+    --ok: #6fd39a;
+    --shadow: none;
     color-scheme: dark;
   }
 }
@@ -165,7 +174,8 @@ nav a.active {
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border-radius: 18px;
   padding: 1rem;
   margin-bottom: 0.75rem;
 }
@@ -542,14 +552,14 @@ button.wide {
 }
 
 .hero {
-  background: linear-gradient(
-    140deg,
-    var(--accent),
-    color-mix(in srgb, var(--accent) 55%, #0f172a)
-  );
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / 10%), transparent 55%),
+    linear-gradient(150deg, var(--hero-from), var(--hero-to));
   color: #fff;
   border: 0;
-  padding: 1.25rem;
+  padding: 1.35rem 1.25rem;
+  border-radius: 22px;
+  box-shadow: 0 12px 28px rgb(18 48 31 / 25%);
 }
 .hero small {
   opacity: 0.8;
@@ -571,7 +581,7 @@ button.wide {
   gap: 2px;
 }
 .hero .income {
-  color: #bbf7d0;
+  color: var(--mint);
 }
 .hero .up,
 .hero .down {
@@ -1425,4 +1435,131 @@ button.wide {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Estado da sincronização, por baixo do título */
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.sync-pill.syncing .sync-dot {
+  background: var(--accent);
+  animation: sync-pulse 1s ease-in-out infinite;
+}
+.sync-pill.offline {
+  color: var(--warning);
+}
+.sync-pill.offline .sync-dot {
+  background: var(--warning);
+}
+@keyframes sync-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Transição suave entre ecrãs */
+.page {
+  animation: page-in 0.22s ease-out both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .sync-pill.syncing .sync-dot {
+    animation: none;
+  }
+}
+
+/* Listas curtas do Resumo (últimas entradas) */
+.mini-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.mini-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.mini-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mini-main strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.income-amount {
+  color: var(--ok);
+  font-variant-numeric: tabular-nums;
+}
+.chart-loading {
+  border-radius: 12px;
+  background: var(--hover);
+}
+
+/* Títulos de secção do menu do Perfil, no estilo das definições do iPhone */
+.menu-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.links-panel .menu-title {
+  margin: 0.25rem 0 0.25rem;
+}
+
+/* Perfil › Registo automático: o que é suportado */
+.support-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.support-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.support-list li:last-child {
+  border-bottom: 0;
+}
+.support-badge {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.support-badge.ready {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+}
+.support-badge.soon {
+  color: var(--muted);
+  background: var(--hover);
 }

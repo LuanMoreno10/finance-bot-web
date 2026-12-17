@@ -1,23 +1,35 @@
 import { CreditCard, Home, List, Plus, User } from "lucide-react";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 
 import { api } from "./api";
 import { forgetNativeDevice } from "./nativePush";
+import { SyncPill } from "./components/SyncPill";
 import { TransactionForm } from "./components/TransactionForm";
-import { Budgets } from "./pages/Budgets";
 import { Cards } from "./pages/Cards";
 import { Dashboard } from "./pages/Dashboard";
-import { Login } from "./pages/Login";
 import { Movements } from "./pages/Movements";
-import { hasSeenOnboarding, Onboarding } from "./pages/Onboarding";
+import { hasSeenOnboarding } from "./onboarding";
 import { Profile } from "./pages/Profile";
-import { Automation } from "./pages/profile/Automation";
-import { Notifications } from "./pages/profile/Notifications";
-import { Privacy } from "./pages/profile/Privacy";
-import { Subscriptions } from "./pages/Subscriptions";
 import { navigate, useRoute } from "./router";
 import { clearSession, loadSession, saveSession, type Session } from "./session";
 import { useLoad } from "./useLoad";
+
+// Ecrãs menos usados: descarregados só quando se abrem, para a app arrancar mais depressa.
+const Budgets = lazy(() => import("./pages/Budgets").then((m) => ({ default: m.Budgets })));
+const Login = lazy(() => import("./pages/Login").then((m) => ({ default: m.Login })));
+const Subscriptions = lazy(() =>
+  import("./pages/Subscriptions").then((m) => ({ default: m.Subscriptions })),
+);
+const Automation = lazy(() =>
+  import("./pages/profile/Automation").then((m) => ({ default: m.Automation })),
+);
+const Notifications = lazy(() =>
+  import("./pages/profile/Notifications").then((m) => ({ default: m.Notifications })),
+);
+const Privacy = lazy(() => import("./pages/profile/Privacy").then((m) => ({ default: m.Privacy })));
+const Onboarding = lazy(() =>
+  import("./pages/Onboarding").then((m) => ({ default: m.Onboarding })),
+);
 
 const TABS = [
   { path: "/", label: "Resumo", Icon: Home },
@@ -45,10 +57,18 @@ export function App() {
   const [onboarded, setOnboarded] = useState(hasSeenOnboarding);
 
   if (!onboarded && !session) {
-    return <Onboarding onDone={() => setOnboarded(true)} />;
+    return (
+      <Suspense fallback={null}>
+        <Onboarding onDone={() => setOnboarded(true)} />
+      </Suspense>
+    );
   }
   if (route.path === "/login" || !session) {
-    return <Login token={route.params.get("token")} onLogin={setSession} />;
+    return (
+      <Suspense fallback={null}>
+        <Login token={route.params.get("token")} onLogin={setSession} />
+      </Suspense>
+    );
   }
   return <Shell session={session} onSession={setSession} path={route.path} />;
 }
@@ -127,6 +147,7 @@ function Shell({
         <div>
           <small className="muted">Olá{firstName ? `, ${firstName}` : ""}</small>
           <h1>{TITLES[path] ?? "Resumo"}</h1>
+          <SyncPill />
         </div>
         <button
           type="button"
@@ -137,7 +158,11 @@ function Shell({
           {(firstName ?? "?")[0].toUpperCase()}
         </button>
       </header>
-      <main>{page}</main>
+      <main key={path} className="page">
+        <Suspense fallback={<div className="skeleton-list" aria-label="A carregar" />}>
+          {page}
+        </Suspense>
+      </main>
       <nav>
         {TABS.slice(0, 2).map((tab) => (
           <TabLink key={tab.path} tab={tab} active={TITLES[path] === tab.label} />

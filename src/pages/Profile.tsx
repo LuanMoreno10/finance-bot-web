@@ -93,7 +93,7 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
       {error && <p className="error">{error}</p>}
 
       <div className="card links-panel">
-        <h2>Ligações</h2>
+        <h2 className="menu-title">Automação e avisos</h2>
         <StatusRow
           label="Registo automático"
           detail="Apple Pay no iPhone, notificações do banco no Android"
@@ -109,8 +109,8 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
       </div>
 
       <div className="card menu">
-        <MenuLink label="Os meus cartões" onClick={() => navigate("/cartoes")} />
-        <MenuLink label="Orçamentos mensais" onClick={() => navigate("/orcamentos")} />
+        <h2 className="menu-title">Gestão</h2>
+        <MenuLink label="Orçamentos" onClick={() => navigate("/orcamentos")} />
         <MenuLink
           label="Subscrições"
           detail={

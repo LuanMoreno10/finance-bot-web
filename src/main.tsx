@@ -16,8 +16,20 @@ async function start() {
       <App />
     </StrictMode>,
   );
+  hideSplash();
   setupNativeShell();
   initNativePush();
+}
+
+// O logótipo fica pelo menos o tempo da animação, para não piscar em arranques rápidos.
+function hideSplash() {
+  const splash = document.getElementById("splash");
+  if (!splash) return;
+  const wait = Math.max(0, 450 - performance.now());
+  window.setTimeout(() => {
+    splash.classList.add("hide");
+    window.setTimeout(() => splash.remove(), 300);
+  }, wait);
 }
 
 start();

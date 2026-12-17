@@ -1,4 +1,5 @@
 import type { Category, Kind } from "./categories";
+import { OfflineError, trackSync } from "./sync";
 import {
   CACHE_PREFIX,
   clearSession,
@@ -164,7 +165,12 @@ async function send<T>(path: string, options: RequestInit, isRead: boolean): Pro
   if (session) headers.set("Authorization", `Bearer ${session.accessToken}`);
   if (options.body) headers.set("Content-Type", "application/json");
 
-  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { ...options, headers });
+  } catch {
+    throw new OfflineError("Sem ligação à internet.");
+  }
   if (response.status === 401) {
     clearSession();
     throw new SessionExpiredError("A sessão expirou.");
@@ -181,7 +187,8 @@ async function send<T>(path: string, options: RequestInit, isRead: boolean): Pro
 
 function request<T>(path: string, options: RequestInit = {}): CachedPromise<T> {
   const isRead = (options.method ?? "GET").toUpperCase() === "GET";
-  const promise: CachedPromise<T> = send<T>(path, options, isRead);
+  const work = send<T>(path, options, isRead);
+  const promise: CachedPromise<T> = isRead ? trackSync(work) : work;
   if (isRead) promise.cached = readCache<T>(path);
   return promise;
 }
@@ -241,8 +248,9 @@ export const api = {
     category?: Category | "";
     kind?: Kind | "";
     cardId?: number;
+    limit?: number;
   }) => {
-    const query = new URLSearchParams({ limit: "500" });
+    const query = new URLSearchParams({ limit: String(params.limit ?? 500) });
     if (params.from) query.set("date_from", params.from);
     if (params.to) query.set("date_to", params.to);
     if (params.category) query.set("category", params.category);

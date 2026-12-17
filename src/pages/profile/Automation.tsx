@@ -7,6 +7,15 @@ import { automationStatus, BackToProfile, isPending, summarizePayload, whenLabel
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
+const SUPPORT = [
+  { what: "Compras com Apple Pay", how: "iPhone, com o Atalho “Transação”", ready: true },
+  { what: "Transferências MB WAY recebidas", how: "Android, com o MacroDroid", ready: true },
+  { what: "Transferências Revolut recebidas", how: "Android, com o MacroDroid", ready: true },
+  { what: "Notificação a cada movimento", how: "iPhone e Android", ready: true },
+  { what: "Ligação direta ao banco", how: "Open banking, sem atalhos", ready: false },
+  { what: "Face ID / Touch ID", how: "Desbloquear a Pocket", ready: false },
+];
+
 type Props = { cards: Card[]; onChanged: () => void; onSessionExpired: () => void };
 
 export function Automation({ cards, onChanged, onSessionExpired }: Props) {
@@ -47,6 +56,23 @@ export function Automation({ cards, onChanged, onSessionExpired }: Props) {
         Cada pagamento com Apple Pay, ou cada notificação do banco no Android, aparece sozinho em
         Movimentos. A Pocket nunca tem acesso ao banco.
       </p>
+
+      <div className="card">
+        <h2>O que fica registado sozinho</h2>
+        <ul className="support-list">
+          {SUPPORT.map((row) => (
+            <li key={row.what}>
+              <span>
+                <strong>{row.what}</strong>
+                <small className="muted block">{row.how}</small>
+              </span>
+              <span className={`support-badge ${row.ready ? "ready" : "soon"}`}>
+                {row.ready ? "Disponível" : "Em breve"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {status && (
         <div className={`status-banner ${status.tone}`}>
