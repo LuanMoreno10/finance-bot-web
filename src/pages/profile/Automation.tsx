@@ -195,8 +195,9 @@ export function Automation({ cards, onChanged, onSessionExpired }: Props) {
               ficar “Input do atalho”, vai a transação inteira e a Pocket não a percebe.
             </li>
             <li>
-              Acrescenta <code>external_id</code> = Data atual, no formato ISO 8601. Assim, se o
-              Atalho enviar o mesmo pagamento duas vezes, a Pocket só o regista uma.
+              Acrescenta <code>external_id</code> = Data atual, formatada em ISO 8601 com a opção
+              “Incluir hora ISO 8601” ligada. Assim, se o Atalho enviar o mesmo pagamento duas
+              vezes, a Pocket só o regista uma.
             </li>
             <li>Faz um pagamento de teste e confirma que aparece em Movimentos com ⚡.</li>
           </ol>
