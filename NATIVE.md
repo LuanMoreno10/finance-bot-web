@@ -76,3 +76,24 @@ Depois, na app: Perfil › Notificações › **Ativar notificações** e **Envi
 3. Arquiva e envia como acima.
 
 O ícone e o ecrã de arranque vêm de `assets/`. Se os mudares: `npm run native:assets`.
+
+## Atalho partilhado (registo automático num toque)
+
+Com um atalho partilhado, quem usa a Pocket liga o Apple Pay em cerca de um minuto: carrega em **Ligar este iPhone**, depois em **Copiar chave e instalar**, e cola a chave quando o atalho a pede. Sem o link, a app mostra os passos para criar o atalho à mão.
+
+Cria-o uma vez no teu iPhone:
+
+1. Atalhos › **+** › nome **Pocket**.
+2. Ação **Texto**: deixa vazio por agora. Vai guardar a chave.
+3. Ação **Obter conteúdo do URL**:
+   - URL: `https://finance-app-api-zzpn.onrender.com/ingest`
+   - Método **POST**, cabeçalho `Authorization` = `Bearer ` seguido da variável *Texto* (com o espaço depois de `Bearer`).
+   - Corpo **JSON**: `amount` = *Montante*, `merchant` = *Comerciante*, `card` = *Cartão ou passe*, `external_id` = *Data atual* (formato ISO 8601). Os três primeiros são propriedades da *Entrada do atalho*: toca na variável e escolhe a propriedade.
+   - Antes de partilhar, testa: cria a automação abaixo para ti e faz um pagamento.
+4. Nos detalhes do atalho (ⓘ) › **Configurar pergunta de importação**: escolhe o campo *Texto* do passo 2 e escreve "Cola a tua chave da Pocket".
+5. Partilhar › **Copiar link do iCloud**.
+6. Põe o link em `.env.production`: `VITE_SHORTCUT_URL=https://www.icloud.com/shortcuts/...` e publica.
+
+Cada pessoa cria depois a automação (a Apple não deixa partilhar automações): Atalhos › Automação › **+** › **Transação**, escolhe os cartões, **Executar imediatamente**, ação **Executar atalho** › *Pocket*, com a *Entrada do atalho*. A app mostra este passo.
+
+A chave nunca fica no atalho partilhado: cada pessoa cola a sua ao instalar.

@@ -5,6 +5,7 @@ import { wakeApi } from "./api";
 import { App } from "./App";
 import { isNative, restoreNativeStorage, setupNativeShell } from "./native";
 import { initNativePush } from "./nativePush";
+import { hasSeenOnboarding } from "./onboarding";
 import "./styles.css";
 
 async function start() {
@@ -21,11 +22,13 @@ async function start() {
   initNativePush();
 }
 
-// O logótipo fica pelo menos o tempo da animação, para não piscar em arranques rápidos.
+// Na primeira abertura o slogan fica tempo suficiente para se ler; depois, só o tempo da
+// animação do logótipo, para a app abrir depressa sem piscar.
 function hideSplash() {
   const splash = document.getElementById("splash");
   if (!splash) return;
-  const wait = Math.max(0, 450 - performance.now());
+  const minimum = hasSeenOnboarding() ? 450 : 1400;
+  const wait = Math.max(0, minimum - performance.now());
   window.setTimeout(() => {
     splash.classList.add("hide");
     window.setTimeout(() => splash.remove(), 300);
