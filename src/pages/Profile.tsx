@@ -1,13 +1,13 @@
 import { ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import { api } from "../api";
+import { api, type Goal } from "../api";
 import { formatMoney } from "../format";
 import { readPushState, type PushState } from "../push";
 import { navigate } from "../router";
 import type { Profile as ProfileData } from "../session";
 import { useLoad } from "../useLoad";
-import { automationStatus, pushStatus, type Status } from "./profile/shared";
+import { automationStatus, type Status } from "./profile/shared";
 
 type Props = {
   profile: ProfileData;
@@ -31,6 +31,8 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
   const loadSubscriptions = useCallback(() => api.subscriptions(), []);
   const subscriptions = useLoad(loadSubscriptions, onSessionExpired);
   const subscriptionCount = subscriptions.data?.items.length ?? 0;
+  const loadGoals = useCallback(() => api.goals(), []);
+  const goals = useLoad(loadGoals, onSessionExpired);
 
   useEffect(() => {
     readPushState()
@@ -92,26 +94,17 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
 
       {error && <p className="error">{error}</p>}
 
-      <div className="card links-panel">
-        <h2 className="menu-title">Automação e avisos</h2>
-        <StatusRow
-          label="Registo automático"
-          detail="Apple Pay no iPhone, notificações do banco no Android"
-          status={automationStatus(tokens.data, events.data)}
-          onClick={() => navigate("/perfil/automacao")}
-        />
-        <StatusRow
-          label="Notificações"
-          detail="Um aviso a cada pagamento ou entrada"
-          status={pushStatus(push)}
-          onClick={() => navigate("/perfil/notificacoes")}
-        />
-      </div>
-
+      <h2 className="menu-title">Gestão</h2>
       <div className="card menu">
-        <h2 className="menu-title">Gestão</h2>
-        <MenuLink label="Orçamentos" onClick={() => navigate("/orcamentos")} />
         <MenuLink
+          icon="🎯"
+          label="Objetivos de poupança"
+          detail={goalsDetail(goals.data)}
+          onClick={() => navigate("/perfil/objetivos")}
+        />
+        <MenuLink icon="📊" label="Orçamentos" onClick={() => navigate("/orcamentos")} />
+        <MenuLink
+          icon="🔁"
           label="Subscrições"
           detail={
             subscriptions.data && subscriptionCount > 0
@@ -120,7 +113,28 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
           }
           onClick={() => navigate("/perfil/subscricoes")}
         />
-        <MenuLink label="Privacidade e conta" onClick={() => navigate("/perfil/privacidade")} />
+        <MenuLink
+          icon="🔒"
+          label="Privacidade e conta"
+          onClick={() => navigate("/perfil/privacidade")}
+        />
+      </div>
+
+      <h2 className="menu-title">Definições</h2>
+      <div className="card menu">
+        <MenuLink
+          icon="🔔"
+          label="Notificações"
+          value={push === "loading" ? "" : push === "on" ? "Ligadas" : "Desligadas"}
+          onClick={() => navigate("/perfil/notificacoes")}
+        />
+        <MenuLink
+          icon="⚡"
+          label="Registo automático"
+          value={automationShort(automationStatus(tokens.data, events.data))}
+          alert={automationStatus(tokens.data, events.data)?.tone === "alert"}
+          onClick={() => navigate("/perfil/automacao")}
+        />
       </div>
 
       <button type="button" className="secondary wide" onClick={onLogout}>
@@ -130,55 +144,47 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
   );
 }
 
-function StatusRow({
-  label,
-  detail,
-  status,
-  onClick,
-}: {
-  label: string;
-  detail: string;
-  status: Status | null;
-  onClick: () => void;
-}) {
-  return (
-    <button type="button" className="status-row" onClick={onClick}>
-      <span className={`status-dot ${status?.tone ?? "waiting"}`} aria-hidden="true" />
-      <span className="status-text">
-        <strong>{label}</strong>
-        <small
-          className={
-            status?.tone === "on"
-              ? "status-on"
-              : status?.tone === "alert"
-                ? "status-alert"
-                : "muted"
-          }
-        >
-          {status?.text ?? "A verificar…"}
-        </small>
-        <small className="muted">{detail}</small>
-      </span>
-      <ChevronRight size={18} className="muted" aria-hidden="true" />
-    </button>
-  );
+function goalsDetail(goals: Goal[] | null): string | undefined {
+  if (!goals || goals.length === 0) return undefined;
+  const saved = goals.reduce((sum, g) => sum + Number(g.saved_amount), 0);
+  return `${goals.length} ${goals.length === 1 ? "objetivo" : "objetivos"} · ${formatMoney(saved)} poupados`;
+}
+
+function automationShort(status: Status | null): string {
+  if (!status) return "";
+  if (status.tone === "on") return "Ligado";
+  if (status.tone === "alert") return "Por rever";
+  if (status.tone === "waiting") return "À espera";
+  return "Desligado";
 }
 
 function MenuLink({
+  icon,
   label,
   detail,
+  value,
+  alert,
   onClick,
 }: {
+  icon: string;
   label: string;
   detail?: string;
+  value?: string;
+  alert?: boolean;
   onClick: () => void;
 }) {
   return (
     <button type="button" onClick={onClick}>
-      <span>
+      <span className="menu-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="menu-label">
         {label}
         {detail && <small className="muted block">{detail}</small>}
       </span>
+      {value !== undefined && (
+        <small className={alert ? "menu-value status-alert" : "menu-value muted"}>{value}</small>
+      )}
       <ChevronRight size={18} className="muted" aria-hidden="true" />
     </button>
   );

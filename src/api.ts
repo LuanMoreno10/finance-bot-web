@@ -82,6 +82,27 @@ export type Budget = {
   percent: number;
 };
 
+export type Goal = {
+  id: number;
+  name: string;
+  emoji: string | null;
+  target_amount: string;
+  saved_amount: string;
+  target_date: string | null;
+  remaining: string;
+  percent: number;
+  completed: boolean;
+  created_at: string;
+};
+
+export type GoalInput = {
+  name: string;
+  emoji: string | null;
+  target_amount: string;
+  saved_amount?: string;
+  target_date: string | null;
+};
+
 export type Summary = {
   year: number;
   month: number;
@@ -271,6 +292,14 @@ export const api = {
     }),
   deleteBudget: (category: Category) =>
     request<void>(`/me/budgets/${category}`, { method: "DELETE" }),
+  goals: () => request<Goal[]>("/me/goals"),
+  createGoal: (input: GoalInput) =>
+    request<Goal>("/me/goals", { method: "POST", body: JSON.stringify(input) }),
+  updateGoal: (id: number, input: Partial<GoalInput>) =>
+    request<Goal>(`/me/goals/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  addToGoal: (id: number, amount: string) =>
+    request<Goal>(`/me/goals/${id}/deposit`, { method: "POST", body: JSON.stringify({ amount }) }),
+  deleteGoal: (id: number) => request<void>(`/me/goals/${id}`, { method: "DELETE" }),
   profile: () => request<Profile>("/me"),
   updateProfile: (changes: ProfileChanges) =>
     request<Profile>("/me", { method: "PATCH", body: JSON.stringify(changes) }),

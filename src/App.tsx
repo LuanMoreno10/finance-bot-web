@@ -16,6 +16,7 @@ import { useLoad } from "./useLoad";
 
 // Ecrãs menos usados: descarregados só quando se abrem, para a app arrancar mais depressa.
 const Budgets = lazy(() => import("./pages/Budgets").then((m) => ({ default: m.Budgets })));
+const Goals = lazy(() => import("./pages/Goals").then((m) => ({ default: m.Goals })));
 const Login = lazy(() => import("./pages/Login").then((m) => ({ default: m.Login })));
 const Subscriptions = lazy(() =>
   import("./pages/Subscriptions").then((m) => ({ default: m.Subscriptions })),
@@ -48,6 +49,7 @@ const TITLES: Record<string, string> = {
   "/perfil/notificacoes": "Notificações",
   "/perfil/privacidade": "Privacidade e conta",
   "/perfil/subscricoes": "Subscrições",
+  "/perfil/objetivos": "Objetivos",
   "/orcamentos": "Orçamentos",
 };
 
@@ -135,6 +137,8 @@ function Shell({
     page = <Privacy onLogout={logout} onSessionExpired={expire} />;
   } else if (path === "/perfil/subscricoes") {
     page = <Subscriptions onSessionExpired={expire} />;
+  } else if (path === "/perfil/objetivos") {
+    page = <Goals onSessionExpired={expire} />;
   } else if (path === "/orcamentos") {
     page = <Budgets onSessionExpired={expire} />;
   } else {

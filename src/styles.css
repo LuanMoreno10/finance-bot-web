@@ -1471,7 +1471,7 @@ button.wide {
 
 /* Transição suave entre ecrãs */
 .page {
-  animation: page-in 0.22s ease-out both;
+  animation: page-in 0.22s ease-out backwards; /* "both" deixava um transform que prendia as folhas (position: fixed) à página */
 }
 @keyframes page-in {
   from {
@@ -1562,4 +1562,383 @@ button.wide {
 .support-badge.soon {
   color: var(--muted);
   background: var(--hover);
+}
+
+/* ---- Formulário de movimento ---- */
+.tx-sheet {
+  gap: 1rem;
+  /* Sem isto, quando a folha passa da altura do ecrã a grelha encolhe as filas com overflow
+     (lista de campos, chips) em vez de deixar fazer scroll. */
+  grid-auto-rows: max-content;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--muted);
+}
+.source-note {
+  margin: -0.5rem 0 0;
+}
+.tx-sheet .amount-field {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0 0.5rem;
+  color: var(--text);
+}
+.tx-sheet .amount-field input {
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  font-size: 2.75rem;
+  line-height: 1.1;
+  text-align: right;
+}
+.tx-sheet .amount-field.income input {
+  color: var(--ok);
+}
+.tx-sheet .amount-field span[aria-hidden] {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+.field-block {
+  display: grid;
+  gap: 0.45rem;
+}
+.field-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.category-chips {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.category-chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.9rem;
+  scroll-snap-align: start;
+}
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.field-group {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.sheet label.field-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 50px;
+  padding: 0 0.9rem;
+  font-size: 1rem; /* 16px: o iPhone não faz zoom ao tocar */
+  color: var(--text);
+}
+.field-row + .field-row {
+  border-top: 1px solid var(--border);
+}
+.field-row > span {
+  color: var(--muted);
+}
+.field-row input,
+.field-row select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: right;
+  text-align-last: right;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+.field-row input[type="date"] {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 2.9rem;
+}
+.field-row input[type="date"]::-webkit-date-and-time-value {
+  text-align: right;
+}
+.field-row select {
+  padding-right: 1.1rem;
+  background: no-repeat right center / 0.9rem
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b766f' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.field-row:focus-within {
+  background: var(--hover);
+}
+.submit-button {
+  padding: 0.95rem;
+  border-radius: 14px;
+  font-size: 1rem;
+}
+.delete-link {
+  justify-self: center;
+  margin-top: -0.25rem;
+}
+
+/* ---- Objetivos de poupança ---- */
+.goals {
+  display: grid;
+  gap: 0.9rem;
+}
+.goals-hero {
+  display: grid;
+  gap: 0.35rem;
+}
+.goal-list {
+  display: grid;
+  gap: 0.75rem;
+}
+.goal {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+.goal-main {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+.goal-emoji {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  font-size: 1.35rem;
+}
+.goal-text {
+  display: grid;
+  gap: 0.1rem;
+}
+.goal-percent {
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.goal.done .goal-percent {
+  color: var(--ok);
+}
+.goal-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--hover);
+  overflow: hidden;
+}
+.goal-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--ok));
+  transition: width 0.4s ease;
+}
+.goal-bar.on-hero {
+  margin: 0.4rem 0 0.1rem;
+  background: rgb(255 255 255 / 0.18);
+}
+.goal-bar.on-hero span {
+  background: var(--mint);
+}
+.goal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.goal-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+.goals-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+.goals-empty h2,
+.goals-empty p {
+  margin: 0;
+}
+.goals-empty p {
+  max-width: 300px;
+  margin-bottom: 0.5rem;
+}
+.goals-empty-icon {
+  font-size: 2.25rem;
+}
+.emoji-picker {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.4rem;
+}
+.emoji-picker button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 1.3rem;
+}
+.emoji-picker button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.form-hint {
+  margin: -0.4rem 0 0;
+}
+.center-text {
+  text-align: center;
+}
+.goals-hero .hero-value {
+  margin: 0;
+}
+
+/* ---- Definições simples (lista com interruptores) ---- */
+.settings-card {
+  padding: 0;
+  overflow: hidden;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 54px;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+}
+.setting-row + .setting-row,
+.setting-hint + .setting-row {
+  border-top: 1px solid var(--border);
+}
+.setting-row.main {
+  padding: 0.9rem 1rem;
+}
+.setting-hint {
+  margin: 0;
+  padding: 0 1rem 0.8rem;
+}
+.test-link {
+  justify-self: start;
+  margin-top: 0.25rem;
+}
+.add-row {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.setting-row + .add-row,
+.setting-row + .token-created {
+  border-top: 1px solid var(--border);
+}
+.token-created {
+  padding-top: 0.9rem;
+}
+.how-to summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.how-to summary::-webkit-details-marker {
+  display: none;
+}
+.how-to summary::after {
+  content: "›";
+  float: right;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+.how-to[open] summary::after {
+  transform: rotate(90deg);
+}
+.how-to[open] summary {
+  margin-bottom: 0.9rem;
+}
+
+/* Perfil: menu com ícone, texto e valor à direita */
+.profile > .menu-title {
+  margin: 0.75rem 0.25rem 0.1rem;
+}
+.menu button {
+  gap: 0.75rem;
+}
+.menu-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  font-size: 1rem;
+}
+.menu-label {
+  flex: 1;
+}
+.menu-value {
+  flex: none;
+}
+.goals > .back-link {
+  justify-self: start;
 }

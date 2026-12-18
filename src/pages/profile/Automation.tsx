@@ -7,15 +7,6 @@ import { automationStatus, BackToProfile, isPending, summarizePayload, whenLabel
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
-const SUPPORT = [
-  { what: "Compras com Apple Pay", how: "iPhone, com o Atalho “Transação”", ready: true },
-  { what: "Transferências MB WAY recebidas", how: "Android, com o MacroDroid", ready: true },
-  { what: "Transferências Revolut recebidas", how: "Android, com o MacroDroid", ready: true },
-  { what: "Notificação a cada movimento", how: "iPhone e Android", ready: true },
-  { what: "Ligação direta ao banco", how: "Open banking, sem atalhos", ready: false },
-  { what: "Face ID / Touch ID", how: "Desbloquear a Pocket", ready: false },
-];
-
 type Props = { cards: Card[]; onChanged: () => void; onSessionExpired: () => void };
 
 export function Automation({ cards, onChanged, onSessionExpired }: Props) {
@@ -49,65 +40,87 @@ export function Automation({ cards, onChanged, onSessionExpired }: Props) {
     );
   }
 
+  const pending = (events.data ?? []).filter(isPending);
+  const steps =
+    platform === "iphone" ? (
+      <ol className="steps">
+        <li>
+          Atalhos › Automação › Nova › Transação. Escolhe os cartões e “Executar imediatamente”.
+        </li>
+        <li>
+          Ação “Obter conteúdo do URL”: <code>{endpoint}</code>, método POST, cabeçalho{" "}
+          <code>Authorization</code> = <code>Bearer</code> + a chave.
+        </li>
+        <li>
+          Corpo JSON: <code>amount</code> = Montante, <code>merchant</code> = Comerciante,{" "}
+          <code>card</code> = Cartão ou passe, <code>external_id</code> = Data atual (ISO 8601).
+        </li>
+        <li>Faz um pagamento de teste: deve aparecer em Movimentos com ⚡.</li>
+      </ol>
+    ) : (
+      <ol className="steps">
+        <li>No MacroDroid, gatilho “Notificação recebida” com as apps dos teus bancos.</li>
+        <li>
+          Ação Pedido HTTP POST para <code>{endpoint}</code>, cabeçalho{" "}
+          <code>Authorization: Bearer</code> + a chave.
+        </li>
+        <li>
+          Corpo: <code>{'{"text": "[notification]", "source": "notification"}'}</code>
+        </li>
+      </ol>
+    );
+
   return (
     <section className="profile">
       <BackToProfile />
-      <p className="muted intro">
-        Cada pagamento com Apple Pay, ou cada notificação do banco no Android, aparece sozinho em
-        Movimentos. A Pocket nunca tem acesso ao banco.
-      </p>
 
-      <div className="card">
-        <h2>O que fica registado sozinho</h2>
-        <ul className="support-list">
-          {SUPPORT.map((row) => (
-            <li key={row.what}>
-              <span>
-                <strong>{row.what}</strong>
-                <small className="muted block">{row.how}</small>
-              </span>
-              <span className={`support-badge ${row.ready ? "ready" : "soon"}`}>
-                {row.ready ? "Disponível" : "Em breve"}
-              </span>
-            </li>
-          ))}
-        </ul>
+      <div className="card settings-card">
+        <div className="setting-row main">
+          <span>
+            <strong>Estado</strong>
+            <small
+              className={`block ${status?.tone === "on" ? "status-on" : status?.tone === "alert" ? "status-alert" : "muted"}`}
+            >
+              {status?.text ?? "A verificar…"}
+            </small>
+          </span>
+          <span className={`status-dot ${status?.tone ?? "waiting"}`} aria-hidden="true" />
+        </div>
+        <p className="muted small setting-hint">
+          Pagamentos com Apple Pay e notificações do banco no Android entram sozinhos em Movimentos.
+        </p>
       </div>
 
-      {status && (
-        <div className={`status-banner ${status.tone}`}>
-          <span className="status-dot" aria-hidden="true" />
-          <span>
-            <strong>{status.text}</strong>
-            {status.tone === "alert" && (
-              <small className="block">
-                A Pocket recebeu estes pedidos mas não os percebeu. Regista-os à mão abaixo e revê
-                as instruções do Atalho.
-              </small>
-            )}
-            {status.tone === "waiting" && (
-              <small className="block">
-                Faz um pagamento com Apple Pay. Se em poucos segundos não aparecer em Movimentos,
-                revê o passo 3 das instruções.
-              </small>
-            )}
-          </span>
+      {pending.length > 0 && (
+        <div className="card">
+          <h2>Por registar</h2>
+          <ul className="ingest-list">
+            {pending.map((event) => (
+              <li key={event.id} className="pending">
+                <span className="ingest-text">
+                  <strong>{summarizePayload(event.payload).text}</strong>
+                  <small className="muted">{whenLabel(event.created_at)}</small>
+                </span>
+                <button
+                  type="button"
+                  className="small-button"
+                  onClick={() => setRegistering(event)}
+                >
+                  Registar
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      <div className="card">
-        <h2>Chaves</h2>
-        {(tokens.data ?? []).length === 0 && !tokens.loading && (
-          <p className="muted">Ainda não ligaste nenhum telemóvel.</p>
-        )}
+      <div className="card settings-card">
         {(tokens.data ?? []).map((token) => (
-          <div key={token.id} className="token-row">
+          <div key={token.id} className="setting-row">
             <span>
-              <strong>{token.name}</strong>
+              {token.name}
               <small className="muted block">
-                {token.last_used_at
-                  ? `Última ligação ${whenLabel(token.last_used_at)}`
-                  : "Nunca usada"}
+                {token.last_used_at ? `Usado ${whenLabel(token.last_used_at)}` : "Ainda não usado"}
               </small>
             </span>
             <button type="button" className="link danger-text" onClick={() => revoke(token)}>
@@ -115,9 +128,8 @@ export function Automation({ cards, onChanged, onSessionExpired }: Props) {
             </button>
           </div>
         ))}
-
         {created ? (
-          <div className="token-created">
+          <div className="token-created setting-hint">
             <p>
               <strong>Copia esta chave agora.</strong> Não volta a ser mostrada.
             </p>
@@ -137,55 +149,14 @@ export function Automation({ cards, onChanged, onSessionExpired }: Props) {
             {copied && <p className="muted small">{copied}</p>}
           </div>
         ) : (
-          <button type="button" onClick={create}>
-            Criar chave
+          <button type="button" className="setting-row add-row" onClick={create}>
+            + Ligar {isIOS ? "este iPhone" : "este telemóvel"}
           </button>
         )}
       </div>
 
-      {(events.data ?? []).length > 0 && (
-        <div className="card">
-          <h2>Últimos pedidos</h2>
-          <ul className="ingest-list">
-            {(events.data ?? []).map((event) => {
-              const summary = summarizePayload(event.payload);
-              const pending = isPending(event);
-              return (
-                <li key={event.id} className={pending ? "pending" : undefined}>
-                  <span
-                    className={`status-dot ${event.expense_id ? "on" : STATUS_TONE[event.status]}`}
-                    aria-hidden="true"
-                  />
-                  <span className="ingest-text">
-                    <strong>{summary.text}</strong>
-                    <small className="muted">
-                      {whenLabel(event.created_at)} ·{" "}
-                      {event.status === "failed"
-                        ? event.expense_id
-                          ? "registado à mão"
-                          : "não registado"
-                        : STATUS_LABEL[event.status]}
-                    </small>
-                    {pending && event.error && <small className="error">{event.error}</small>}
-                  </span>
-                  {pending && (
-                    <button
-                      type="button"
-                      className="small-button"
-                      onClick={() => setRegistering(event)}
-                    >
-                      Registar
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-
-      <div className="card">
-        <h2>Como ligar</h2>
+      <details className="card how-to" open={!!created}>
+        <summary>Como configurar</summary>
         <div className="segmented" role="tablist" aria-label="Telemóvel">
           <button
             type="button"
@@ -206,42 +177,8 @@ export function Automation({ cards, onChanged, onSessionExpired }: Props) {
             Android
           </button>
         </div>
-
-        {platform === "iphone" ? (
-          <ol className="steps">
-            <li>Abre a app Atalhos › Automação › Nova automação › Transação.</li>
-            <li>Escolhe os cartões da Wallet e marca “Executar imediatamente”.</li>
-            <li>
-              Ação “Obter conteúdo do URL”: endereço <code>{endpoint}</code>, método POST, cabeçalho{" "}
-              <code>Authorization</code> = <code>Bearer</code> + a tua chave.
-            </li>
-            <li>
-              Corpo JSON: <code>amount</code> = Montante, <code>merchant</code> = Comerciante,{" "}
-              <code>card</code> = Cartão ou passe. Toca em cada variável e escolhe a propriedade: se
-              ficar “Input do atalho”, vai a transação inteira e a Pocket não a percebe.
-            </li>
-            <li>
-              Acrescenta <code>external_id</code> = Data atual, formatada em ISO 8601 com a opção
-              “Incluir hora ISO 8601” ligada. Assim, se o Atalho enviar o mesmo pagamento duas
-              vezes, a Pocket só o regista uma.
-            </li>
-            <li>Faz um pagamento de teste e confirma que aparece em Movimentos com ⚡.</li>
-          </ol>
-        ) : (
-          <ol className="steps">
-            <li>Instala o MacroDroid (grátis) e cria uma macro nova.</li>
-            <li>Gatilho: Notificação recebida › escolhe as apps dos teus bancos e do MB WAY.</li>
-            <li>
-              Ação: Pedido HTTP POST para <code>{endpoint}</code> com o cabeçalho{" "}
-              <code>Authorization: Bearer</code> + a tua chave.
-            </li>
-            <li>
-              Corpo JSON: <code>{'{"text": "[notification]", "source": "notification"}'}</code>. A
-              Pocket percebe o valor, se é entrada ou saída, e onde foi.
-            </li>
-          </ol>
-        )}
-      </div>
+        {steps}
+      </details>
 
       {registering && (
         <TransactionForm
@@ -274,15 +211,3 @@ function localDate(iso: string): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
 }
-
-const STATUS_TONE: Record<IngestEvent["status"], string> = {
-  created: "on",
-  duplicate: "off",
-  failed: "alert",
-};
-
-const STATUS_LABEL: Record<IngestEvent["status"], string> = {
-  created: "registado",
-  duplicate: "repetido, ignorado",
-  failed: "não registado",
-};
