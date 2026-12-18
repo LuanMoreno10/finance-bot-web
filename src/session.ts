@@ -1,4 +1,4 @@
-import { persistNative } from "./native";
+import { readSecret, writeSecret } from "./native";
 
 export type Profile = {
   id: number;
@@ -27,11 +27,11 @@ function clearCache(): void {
 
 export function loadSession(): Session | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = readSecret(KEY);
     if (!raw) return null;
     const session = JSON.parse(raw) as Session;
     if (new Date(session.expiresAt).getTime() <= Date.now()) {
-      localStorage.removeItem(KEY);
+      writeSecret(KEY, null);
       return null;
     }
     return session;
@@ -44,8 +44,7 @@ export function saveSession(session: Session): void {
   try {
     const value = JSON.stringify(session);
     if (loadSession()?.user.id !== session.user.id) clearCache();
-    localStorage.setItem(KEY, value);
-    persistNative(KEY, value);
+    writeSecret(KEY, value);
   } catch {
     // Sem armazenamento (ex.: navegação privada): a sessão dura só enquanto a página estiver aberta.
   }
@@ -53,9 +52,8 @@ export function saveSession(session: Session): void {
 
 export function clearSession(): void {
   try {
-    localStorage.removeItem(KEY);
+    writeSecret(KEY, null);
     clearCache();
-    persistNative(KEY, null);
   } catch {
     // ignorado
   }
