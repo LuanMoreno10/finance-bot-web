@@ -123,6 +123,16 @@ export function Login({ token, onLogin }: Props) {
           </button>
         </form>
       )}
+      {!sentTo && (
+        <p className="muted small consent">
+          Ao continuar, aceitas que a Pocket guarde os teus movimentos para te mostrar os teus
+          resumos, como explica a{" "}
+          <a href="./privacidade.html" target="_blank" rel="noreferrer">
+            política de privacidade
+          </a>
+          . Podes exportar ou apagar tudo no Perfil.
+        </p>
+      )}
     </div>
   );
 }

@@ -2018,3 +2018,12 @@ button.secondary.outline {
   flex: none;
   margin-top: 1px;
 }
+
+.login .consent {
+  max-width: 340px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.login .consent a {
+  color: var(--accent);
+}
