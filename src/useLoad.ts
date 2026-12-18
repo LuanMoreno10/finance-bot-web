@@ -8,7 +8,8 @@ export function useLoad<T>(load: () => Promise<T>, onSessionExpired: () => void)
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const reload = useCallback(() => {
+  // Devolve a promessa para quem quer saber quando acabou (ex.: botão "verificar").
+  const reload = useCallback((): Promise<void> => {
     setError(null);
     const promise: CachedPromise<T> = load();
     // Mostra já a última resposta guardada e atualiza quando a API responder.
@@ -20,7 +21,7 @@ export function useLoad<T>(load: () => Promise<T>, onSessionExpired: () => void)
     } else {
       setLoading(true);
     }
-    promise
+    return promise
       .then(setData)
       .catch((err: unknown) => {
         if (err instanceof SessionExpiredError) onSessionExpired();
@@ -31,7 +32,9 @@ export function useLoad<T>(load: () => Promise<T>, onSessionExpired: () => void)
       .finally(() => setLoading(false));
   }, [load, onSessionExpired]);
 
-  useEffect(reload, [reload]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
 
   return { data, error, loading, reload };
 }

@@ -961,120 +961,141 @@ button.wide {
   word-break: break-all;
 }
 
-.onboarding {
+/* Boas-vindas (primeira abertura) */
+.welcome {
   position: fixed;
   inset: 0;
   height: 100dvh;
-  overflow: hidden;
-  overscroll-behavior: none;
-  display: flex;
-  flex-direction: column;
   max-width: 480px;
   margin: 0 auto;
-}
-.onboarding-top {
-  display: flex;
-  justify-content: flex-end;
-  padding: calc(env(safe-area-inset-top) + 12px) 20px 0;
-}
-.onboarding-track {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  touch-action: pan-x;
-}
-.onboarding-track::-webkit-scrollbar {
-  display: none;
-}
-.onboarding-slide {
-  flex: 0 0 100%;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  gap: 0.75rem;
-  padding: 0 24px;
-  overflow: hidden;
+  overflow-y: auto;
+  padding: env(safe-area-inset-top) 24px calc(env(safe-area-inset-bottom) + 24px);
 }
-.onboarding-bottom {
-  padding: 0 20px calc(env(safe-area-inset-bottom) + 20px);
+.welcome-hero {
+  position: relative;
+  flex: none;
+  height: 300px;
+  max-height: 38dvh;
+  min-height: 220px;
+}
+.welcome-card {
+  position: absolute;
+  left: 50%;
+  width: 260px;
+  height: 160px;
+  border-radius: 20px;
+}
+.welcome-card.back {
+  top: 6%;
+  transform: translateX(-40%) rotate(-8deg);
+  background: linear-gradient(150deg, #3e8a65, #1e4d37);
+}
+.welcome-card.front {
+  top: 16%;
+  transform: translateX(-56%);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #fff;
+  background: linear-gradient(150deg, #343836, #0c0f0e);
+  box-shadow: 0 20px 36px rgb(13 31 20 / 30%);
+}
+.welcome-card.front span {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+.welcome-toast {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow:
+    var(--shadow),
+    0 8px 24px rgb(20 33 27 / 10%);
+  animation: welcome-toast 0.5s 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.welcome-toast > span:last-child {
   display: grid;
-  gap: 1rem;
+  font-size: 0.82rem;
 }
-.onboarding-bottom .wide {
-  margin: 0;
+.welcome-toast small {
+  color: var(--muted);
 }
-.onboarding-icon {
-  width: 120px;
-  height: 120px;
-  margin: 0 auto 1rem;
-  border-radius: 32px;
+.welcome-toast-icon {
   display: grid;
   place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #1f4d3a;
+  color: var(--mint);
+}
+@keyframes welcome-toast {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+.welcome-body {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+}
+.welcome-body h1 {
+  font-size: 1.9rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.welcome-body p {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.welcome-features {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+.welcome-features li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.welcome-feature-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   background: var(--accent-soft);
   color: var(--accent);
 }
-.onboarding h1 {
-  font-size: 1.6rem;
-}
-.onboarding p {
-  margin: 0;
-  font-size: 1.05rem;
-}
-.plans {
+.welcome-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  text-align: left;
+  gap: 0.6rem;
+  padding-top: 1.25rem;
 }
-.plan {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+.welcome-actions .wide {
   margin: 0;
+  padding: 0.95rem;
+  border-radius: 14px;
 }
-.plan h2 {
-  margin: 0;
-}
-.plan ul {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0 0;
-  font-size: 0.85rem;
-  display: grid;
-  gap: 0.3rem;
-}
-.plan.featured {
-  border: 2px solid var(--accent);
-}
-.plan .badge {
-  margin: 0 0 0.25rem;
-  align-self: flex-start;
-}
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-.dots button {
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--border);
-  transition: width 0.2s ease;
-}
-.dots button.active {
-  background: var(--accent);
-  width: 20px;
-  border-radius: 999px;
+button.secondary.outline {
+  background: transparent;
+  border: 1.5px solid var(--border);
 }
 
 .skeleton-list,
@@ -1110,31 +1131,6 @@ button.wide {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-.plan {
-  padding: 0.85rem;
-}
-.plan .big {
-  font-size: 1.25rem;
-  white-space: nowrap;
-}
-.plan .badge {
-  font-size: 0.7rem;
-  margin-left: 0;
-}
-.plan ul {
-  font-size: 0.8rem;
-}
-@media (max-height: 600px) {
-  .onboarding h1 {
-    font-size: 1.35rem;
-  }
-  .onboarding-icon {
-    width: 96px;
-    height: 96px;
-    margin-bottom: 0.5rem;
   }
 }
 
@@ -1941,4 +1937,84 @@ button.wide {
 }
 .goals > .back-link {
   justify-self: start;
+}
+
+/* Registo automático: guia de ligação ao Apple Pay */
+.settings-card:empty {
+  display: none;
+}
+.setup {
+  display: grid;
+  gap: 1rem;
+}
+.setup-head {
+  display: grid;
+  gap: 0.35rem;
+}
+.setup-head h2 {
+  font-size: 1.15rem;
+}
+.setup-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.setup-step {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.85rem 0;
+}
+.setup-step + .setup-step {
+  border-top: 1px solid var(--border);
+}
+.setup-step-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
+}
+.setup-step-body .actions {
+  margin: 0;
+}
+.setup-step.todo strong {
+  color: var(--muted);
+}
+.setup-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+}
+.setup-step.current .setup-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.setup-step.done .setup-dot {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.setup-privacy {
+  margin: 0;
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+.setup-privacy svg {
+  flex: none;
+  margin-top: 1px;
 }
