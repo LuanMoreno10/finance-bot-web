@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { api } from "../../api";
-import { isNative } from "../../native";
 import { disablePush, enablePush, readPushState, type PushState } from "../../push";
 import type { Profile, ProfileChanges } from "../../session";
 import { useLoad } from "../../useLoad";
@@ -11,9 +10,6 @@ const HINTS: Partial<Record<PushState, string>> = {
   "needs-install":
     "No iPhone, adiciona a Pocket ao ecrã principal (Partilhar › Adicionar ao ecrã principal) e abre-a por lá para ativar as notificações.",
   unsupported: "Este browser não recebe notificações.",
-  "server-off": isNative
-    ? "As notificações desta app ainda não estão ligadas no servidor."
-    : "As notificações ainda não estão ligadas no servidor.",
   denied:
     "Bloqueaste as notificações da Pocket. Ativa-as em Definições › Notificações › Pocket e volta aqui.",
 };
@@ -23,22 +19,10 @@ type Preference = keyof Pick<
   "push_budget_alerts" | "push_monthly_summary" | "push_hide_amounts"
 >;
 
-const PREFERENCES: { key: Preference; label: string; detail: string }[] = [
-  {
-    key: "push_budget_alerts",
-    label: "Alertas de orçamento",
-    detail: "Quando chegas aos 80 % e quando passas o orçamento de uma categoria.",
-  },
-  {
-    key: "push_monthly_summary",
-    label: "Resumo do mês",
-    detail: "No dia 1: quanto gastaste, a comparação com o mês anterior e o que mais subiu.",
-  },
-  {
-    key: "push_hide_amounts",
-    label: "Esconder valores",
-    detail: "O ecrã bloqueado não mostra quanto nem onde pagaste.",
-  },
+const PREFERENCES: { key: Preference; label: string }[] = [
+  { key: "push_budget_alerts", label: "Alertas de orçamento" },
+  { key: "push_monthly_summary", label: "Resumo do mês" },
+  { key: "push_hide_amounts", label: "Esconder valores no ecrã bloqueado" },
 ];
 
 type Props = {
@@ -101,69 +85,56 @@ export function Notifications({ onProfileChange, onSessionExpired }: Props) {
     }
   }
 
+  const canToggle = state === "on" || state === "off";
+
   return (
     <section className="profile">
       <BackToProfile />
-      <p className="muted intro">
-        A Pocket avisa-te sempre que pagas ou recebes dinheiro num cartão ligado.
-      </p>
 
-      <div className={`status-banner ${status.tone}`}>
-        <span className="status-dot" aria-hidden="true" />
-        <strong>{status.text}</strong>
+      <div className="card settings-card">
+        <label className="setting-row main">
+          <span>
+            <strong>Pagamentos e entradas</strong>
+            <small className={state === "on" ? "status-on block" : "muted block"}>
+              {status.text}
+            </small>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="switch"
+            checked={state === "on"}
+            disabled={busy || !canToggle}
+            onChange={(event) =>
+              run(event.target.checked ? () => enablePush(publicKey) : disablePush)
+            }
+          />
+        </label>
+        {HINTS[state] && <p className="muted small setting-hint">{HINTS[state]}</p>}
+        {PREFERENCES.map(({ key, label }) => {
+          const checked = profile.data?.[key] ?? key !== "push_hide_amounts";
+          return (
+            <label key={key} className="setting-row">
+              <span>{label}</span>
+              <input
+                type="checkbox"
+                role="switch"
+                className="switch"
+                checked={checked}
+                disabled={!profile.data || saving === key}
+                onChange={(event) => toggle(key, event.target.checked)}
+              />
+            </label>
+          );
+        })}
       </div>
 
-      <div className="card">
-        {HINTS[state] && <p className="muted">{HINTS[state]}</p>}
-        {state === "off" && (
-          <button type="button" disabled={busy} onClick={() => run(() => enablePush(publicKey))}>
-            Ativar notificações
-          </button>
-        )}
-        {state === "on" && (
-          <div className="actions start">
-            <button type="button" onClick={test}>
-              Enviar notificação de teste
-            </button>
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy}
-              onClick={() => run(disablePush)}
-            >
-              Desligar
-            </button>
-          </div>
-        )}
-        {note && <p className="muted">{note}</p>}
-      </div>
-
-      <div className="card">
-        <h2>O que recebes</h2>
-        <ul className="toggle-list">
-          {PREFERENCES.map(({ key, label, detail }) => {
-            const checked = profile.data?.[key] ?? key !== "push_hide_amounts";
-            return (
-              <li key={key}>
-                <label>
-                  <span>
-                    <strong>{label}</strong>
-                    <small className="muted block">{detail}</small>
-                  </span>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    className="switch"
-                    checked={checked}
-                    disabled={!profile.data || saving === key}
-                    onChange={(event) => toggle(key, event.target.checked)}
-                  />
-                </label>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      {state === "on" && (
+        <button type="button" className="link test-link" onClick={test}>
+          Enviar notificação de teste
+        </button>
+      )}
+      {note && <p className="muted small">{note}</p>}
     </section>
   );
 }

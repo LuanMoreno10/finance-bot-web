@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { SessionExpiredError, type CachedPromise } from "./api";
+import { OfflineError } from "./sync";
 
 export function useLoad<T>(load: () => Promise<T>, onSessionExpired: () => void) {
   const [data, setData] = useState<T | null>(null);
@@ -11,8 +12,10 @@ export function useLoad<T>(load: () => Promise<T>, onSessionExpired: () => void)
     setError(null);
     const promise: CachedPromise<T> = load();
     // Mostra já a última resposta guardada e atualiza quando a API responder.
-    if (promise.cached !== undefined) {
-      setData(promise.cached);
+    const cached = promise.cached;
+    const hasCached = cached !== undefined;
+    if (hasCached) {
+      setData(cached);
       setLoading(false);
     } else {
       setLoading(true);
@@ -21,6 +24,8 @@ export function useLoad<T>(load: () => Promise<T>, onSessionExpired: () => void)
       .then(setData)
       .catch((err: unknown) => {
         if (err instanceof SessionExpiredError) onSessionExpired();
+        // Sem rede mas com dados guardados: a barra de sincronização já o diz.
+        else if (err instanceof OfflineError && hasCached) return;
         else setError(err instanceof Error ? err.message : "Ocorreu um erro.");
       })
       .finally(() => setLoading(false));

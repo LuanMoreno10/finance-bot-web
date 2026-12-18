@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1310" media="(prefers-color-scheme: dark)" />
     <meta name="referrer" content="no-referrer" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Pocket" />
@@ -11,8 +12,71 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>Pocket</title>
+    <style>
+      /* Ecrã de arranque: aparece antes do JavaScript e sai quando a app está pronta. */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: grid;
+        place-items: center;
+        background: #f4f3ee;
+        transition: opacity 0.28s ease;
+      }
+      #splash.hide {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash .mark {
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        font: 600 1.25rem -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        letter-spacing: 0.01em;
+        color: #14211b;
+      }
+      #splash img {
+        width: 84px;
+        height: 84px;
+        border-radius: 22px;
+        box-shadow: 0 14px 30px rgb(18 48 31 / 28%);
+        animation: pocket-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      #splash span {
+        animation: pocket-fade 0.5s 0.2s ease both;
+      }
+      @keyframes pocket-in {
+        from {
+          transform: scale(0.6) translateY(10px);
+          opacity: 0;
+        }
+      }
+      @keyframes pocket-fade {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        #splash {
+          background: #0b1310;
+        }
+        #splash .mark {
+          color: #e6ece8;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash img,
+        #splash span {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div class="mark"><img src="./icon.svg" alt="" /><span>Pocket</span></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

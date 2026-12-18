@@ -1,6 +1,6 @@
 // Service worker da Pocket: abre a app sem rede e acelera os arranques.
 // Só guarda ficheiros da própria app; os pedidos à API (outro domínio) nunca são guardados.
-const CACHE = "pocket-v2";
+const CACHE = "pocket-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -24,16 +24,33 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
+  // Abrir a app: primeiro a versão guardada (instantâneo e sem rede), e em segundo plano
+  // vai buscar a nova, que fica para a próxima abertura.
+  const isAppShell =
+    request.mode === "navigate" &&
+    (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html"));
+  if (isAppShell) {
+    const fresh = fetch(request)
+      .then((response) => {
+        if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
-          return response;
-        })
-        .catch(() => caches.match("./index.html")),
+        }
+        return response;
+      })
+      .catch(() => undefined);
+    event.waitUntil(fresh);
+    event.respondWith(
+      caches
+        .match("./index.html")
+        .then((cached) => cached || fresh.then((response) => response || Response.error())),
     );
+    return;
+  }
+
+  // Outras páginas (ex.: privacidade.html): rede primeiro, cópia guardada se não houver rede.
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
     return;
   }
 

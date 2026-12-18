@@ -1,7 +1,9 @@
+import { X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import type { Card, Expense, ExpenseInput } from "../api";
 import {
+  CATEGORY_ICONS,
   CATEGORY_LABELS,
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
@@ -92,129 +94,143 @@ export function TransactionForm({
     );
   }
 
-  const title = customTitle
-    ? customTitle
-    : expense
-      ? "Editar movimento"
-      : kind === "income"
-        ? "Nova entrada"
-        : "Nova saída";
+  const title = customTitle ? customTitle : expense ? "Editar movimento" : "Novo movimento";
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <form className="sheet" onClick={(event) => event.stopPropagation()} onSubmit={submit}>
+      <form
+        className="sheet tx-sheet"
+        onClick={(event) => event.stopPropagation()}
+        onSubmit={submit}
+      >
         <div className="sheet-handle" />
-        <h2>{title}</h2>
+        <div className="sheet-head">
+          <h2>{title}</h2>
+          <button type="button" className="icon-button" aria-label="Fechar" onClick={onClose}>
+            <X size={20} />
+          </button>
+        </div>
         {expense && SOURCE_LABELS[expense.source] && (
-          <p className="muted small">⚡ {SOURCE_LABELS[expense.source]}</p>
+          <p className="muted small source-note">⚡ {SOURCE_LABELS[expense.source]}</p>
         )}
-        <fieldset>
-          <div className="segmented kind-switch" role="tablist" aria-label="Tipo de movimento">
-            <button
-              type="button"
-              className={kind === "expense" ? "active" : ""}
-              aria-selected={kind === "expense"}
-              onClick={() => changeKind("expense")}
-            >
-              Saída
-            </button>
-            <button
-              type="button"
-              className={kind === "income" ? "active income" : ""}
-              aria-selected={kind === "income"}
-              onClick={() => changeKind("income")}
-            >
-              Entrada
-            </button>
+        <div className="segmented kind-switch" role="tablist" aria-label="Tipo de movimento">
+          <button
+            type="button"
+            className={kind === "expense" ? "active" : ""}
+            aria-selected={kind === "expense"}
+            onClick={() => changeKind("expense")}
+          >
+            Saída
+          </button>
+          <button
+            type="button"
+            className={kind === "income" ? "active income" : ""}
+            aria-selected={kind === "income"}
+            onClick={() => changeKind("income")}
+          >
+            Entrada
+          </button>
+        </div>
+
+        <label className={`amount-field ${kind}`}>
+          <span className="sr-only">Valor em euros</span>
+          <input
+            inputMode="decimal"
+            placeholder="0,00"
+            value={amount}
+            style={{ width: `${Math.max(4, amount.length) + 0.5}ch` }}
+            onChange={(e) => setAmount(e.target.value)}
+            autoFocus={!expense}
+            required
+          />
+          <span aria-hidden="true">€</span>
+        </label>
+
+        <div className="field-block">
+          <span className="field-title" id="category-label">
+            Categoria
+          </span>
+          <div className="category-chips" role="radiogroup" aria-labelledby="category-label">
+            {categories.map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="radio"
+                aria-checked={category === item}
+                className={category === item ? "chip active" : "chip"}
+                onClick={() => setCategory(item)}
+              >
+                <span aria-hidden="true">{CATEGORY_ICONS[item]}</span>
+                {CATEGORY_LABELS[item]}
+              </button>
+            ))}
           </div>
-          <label className="amount-field">
-            <span className="sr-only">Valor em euros</span>
-            <input
-              inputMode="decimal"
-              placeholder="0,00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              autoFocus={!expense}
-              required
-            />
-            <span aria-hidden="true">€</span>
-          </label>
-          <label>
-            {kind === "income" ? "De quem" : "Onde"}
+        </div>
+
+        <div className="field-group">
+          <label className="field-row">
+            <span>{kind === "income" ? "De quem" : "Onde"}</span>
             <input
               value={merchant}
               maxLength={120}
-              placeholder={kind === "income" ? "Ex.: Empresa, João" : "Ex.: Continente, Uber"}
+              placeholder={kind === "income" ? "Empresa, pessoa" : "Continente, Uber…"}
               onChange={(e) => setMerchant(e.target.value)}
             />
           </label>
-          <div className="form-row">
-            <label>
-              Categoria
-              <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
-                {categories.map((item) => (
-                  <option key={item} value={item}>
-                    {CATEGORY_LABELS[item]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Cartão
-              <select
-                value={cardId ?? ""}
-                onChange={(e) => setCardId(e.target.value ? Number(e.target.value) : null)}
-              >
-                <option value="">Nenhum</option>
-                {cards.map((card) => (
-                  <option key={card.id} value={card.id}>
-                    {card.name}
-                    {card.last4 ? ` ·${card.last4}` : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="form-row">
-            <label>
-              Data
-              <input
-                type="date"
-                value={date}
-                max={todayIso()}
-                onChange={(e) => setDate(e.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Nota
-              <input
-                value={description}
-                maxLength={255}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </label>
-          </div>
-        </fieldset>
-        {error && <p className="error">{error}</p>}
-        <div className="actions">
-          {onDelete && (
-            <button
-              type="button"
-              className="danger"
-              disabled={busy}
-              onClick={() => window.confirm("Apagar este movimento?") && run(onDelete)}
+          <label className="field-row">
+            <span>Cartão</span>
+            <select
+              value={cardId ?? ""}
+              onChange={(e) => setCardId(e.target.value ? Number(e.target.value) : null)}
             >
-              Apagar
-            </button>
-          )}
-          <button type="button" className="secondary" onClick={onClose} disabled={busy}>
-            Cancelar
-          </button>
-          <button type="submit" disabled={busy}>
-            Guardar
-          </button>
+              <option value="">Nenhum</option>
+              {cards.map((card) => (
+                <option key={card.id} value={card.id}>
+                  {card.name}
+                  {card.last4 ? ` ·${card.last4}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field-row">
+            <span>Data</span>
+            <input
+              type="date"
+              value={date}
+              max={todayIso()}
+              onChange={(e) => setDate(e.target.value)}
+              required
+            />
+          </label>
+          <label className="field-row">
+            <span>Nota</span>
+            <input
+              value={description}
+              maxLength={255}
+              placeholder="Opcional"
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </label>
         </div>
+
+        {error && <p className="error">{error}</p>}
+        <button type="submit" className="wide submit-button" disabled={busy}>
+          {busy
+            ? "A guardar…"
+            : expense
+              ? "Guardar alterações"
+              : `Guardar ${kind === "income" ? "entrada" : "saída"}`}
+        </button>
+        {onDelete && (
+          <button
+            type="button"
+            className="link danger-text delete-link"
+            disabled={busy}
+            onClick={() => window.confirm("Apagar este movimento?") && run(onDelete)}
+          >
+            Apagar movimento
+          </button>
+        )}
       </form>
     </div>
   );

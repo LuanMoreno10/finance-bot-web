@@ -51,17 +51,18 @@ export const CATEGORY_ICONS: Record<Category, string> = {
   outros: "•",
 };
 
+// Tons naturais que combinam com o verde da Pocket e continuam distinguíveis entre si.
 export const CATEGORY_COLORS: Record<Category, string> = {
-  alimentacao: "#0f766e",
-  transporte: "#2563eb",
-  casa: "#7c3aed",
-  saude: "#db2777",
-  lazer: "#ea580c",
-  compras: "#ca8a04",
-  subscricoes: "#0891b2",
-  educacao: "#16a34a",
-  viagens: "#9333ea",
-  salario: "#15803d",
-  transferencias: "#475569",
-  outros: "#64748b",
+  alimentacao: "#2f7d57",
+  transporte: "#3f6e8c",
+  casa: "#1f4d3a",
+  saude: "#b5534a",
+  lazer: "#c98a2b",
+  compras: "#8a6a4a",
+  subscricoes: "#6f5a8c",
+  educacao: "#5f8f7a",
+  viagens: "#2d8a8a",
+  salario: "#2f8f5b",
+  transferencias: "#7a8a80",
+  outros: "#a3a89f",
 };

@@ -24,7 +24,10 @@ const KIND_OPTIONS: { value: Kind | ""; label: string }[] = [
 export function Movements({ cards, version, onChanged, onSessionExpired }: Props) {
   const [month, setMonth] = useState(currentMonth);
   const [category, setCategory] = useState<Category | "">("");
-  const [kind, setKind] = useState<Kind | "">("");
+  const [kind, setKind] = useState<Kind | "">(() => {
+    const fromHash = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("tipo");
+    return fromHash === "income" || fromHash === "expense" ? fromHash : "";
+  });
   const [cardId, setCardId] = useState<number | "">(() => {
     const fromHash = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("cartao");
     return fromHash ? Number(fromHash) : "";
