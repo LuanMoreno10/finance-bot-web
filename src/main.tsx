@@ -22,17 +22,24 @@ async function start() {
   initNativePush();
 }
 
-// Na primeira abertura o slogan fica tempo suficiente para se ler; depois, só o tempo da
-// animação do logótipo, para a app abrir depressa sem piscar.
+// O ecrã de arranque (logótipo e slogan) fica tempo para se ver: 2,5 s na primeira abertura e
+// 1,8 s nas seguintes. Um toque fecha-o mais cedo, para quem tem pressa.
+const SPLASH_FIRST_MS = 2500;
+const SPLASH_MS = 1800;
+
 function hideSplash() {
   const splash = document.getElementById("splash");
   if (!splash) return;
-  const minimum = hasSeenOnboarding() ? 450 : 1400;
-  const wait = Math.max(0, minimum - performance.now());
-  window.setTimeout(() => {
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
     splash.classList.add("hide");
     window.setTimeout(() => splash.remove(), 300);
-  }, wait);
+  };
+  const minimum = hasSeenOnboarding() ? SPLASH_MS : SPLASH_FIRST_MS;
+  window.setTimeout(close, Math.max(0, minimum - performance.now()));
+  splash.addEventListener("click", close, { once: true });
 }
 
 start();
