@@ -1,9 +1,11 @@
+import { ChevronRight, Repeat, Target } from "lucide-react";
 import { useCallback, useState } from "react";
 
 import { api, type Budget } from "../api";
 import { BudgetBar } from "../components/BudgetBar";
 import { CATEGORIES, CATEGORY_LABELS, type Category } from "../categories";
 import { formatMoney } from "../format";
+import { navigate } from "../router";
 import { useLoad } from "../useLoad";
 
 export function Budgets({ onSessionExpired }: { onSessionExpired: () => void }) {
@@ -103,6 +105,24 @@ export function Budgets({ onSessionExpired }: { onSessionExpired: () => void }) 
             </div>
           );
         })}
+      </div>
+
+      {/* O Perfil junta orçamentos, objetivos e subscrições numa só entrada. */}
+      <div className="card menu planning-links">
+        <button type="button" onClick={() => navigate("/perfil/objetivos")}>
+          <span className="menu-icon" aria-hidden="true">
+            <Target size={18} />
+          </span>
+          <span className="menu-label">Objetivos de poupança</span>
+          <ChevronRight size={18} className="muted" aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => navigate("/perfil/subscricoes")}>
+          <span className="menu-icon" aria-hidden="true">
+            <Repeat size={18} />
+          </span>
+          <span className="menu-label">Subscrições</span>
+          <ChevronRight size={18} className="muted" aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

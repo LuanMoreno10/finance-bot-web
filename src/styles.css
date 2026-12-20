@@ -874,25 +874,57 @@ button.wide {
 
 .profile-head {
   display: flex;
-  gap: 0.9rem;
+  flex-direction: column;
   align-items: center;
-  padding: 0.25rem 0.25rem 1.25rem;
-}
-.profile-id {
-  flex: 1;
-  min-width: 0;
-}
-.profile-id small {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 0.3rem;
+  padding: 0.5rem 0.25rem 1.5rem;
+  text-align: center;
 }
 .profile-head .avatar {
-  width: 56px;
-  height: 56px;
-  font-size: 1.4rem;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 0.5rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  background: #1f4d3a;
+  color: #fff;
 }
 .profile-head h2 {
   margin: 0;
+  font-size: 1.35rem;
+}
+.profile-head small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile-head .inline-form {
+  width: 100%;
+}
+.pill-button {
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.logout-button {
+  display: block;
+  margin: 1.25rem auto 0.5rem;
+  background: none;
+  color: var(--danger);
+}
+.app-version {
+  display: block;
+  text-align: center;
+}
+.menu-icon {
+  color: var(--accent);
+}
+.planning-links {
+  margin-top: 1rem;
 }
 .menu {
   display: grid;

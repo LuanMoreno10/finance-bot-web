@@ -1,8 +1,7 @@
-import { ChevronRight } from "lucide-react";
+import { Bell, ChevronRight, ShieldCheck, Target, Zap, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import { api, type Goal } from "../api";
-import { formatMoney } from "../format";
+import { api } from "../api";
 import { readPushState, type PushState } from "../push";
 import { navigate } from "../router";
 import type { Profile as ProfileData } from "../session";
@@ -16,8 +15,6 @@ type Props = {
   onSessionExpired: () => void;
 };
 
-const joined = new Intl.DateTimeFormat("pt-PT", { month: "long", year: "numeric" });
-
 export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }: Props) {
   const [name, setName] = useState(profile.name ?? "");
   const [editingName, setEditingName] = useState(false);
@@ -28,11 +25,6 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
   const tokens = useLoad(loadTokens, onSessionExpired);
   const loadEvents = useCallback(() => api.ingestEvents(), []);
   const events = useLoad(loadEvents, onSessionExpired);
-  const loadSubscriptions = useCallback(() => api.subscriptions(), []);
-  const subscriptions = useLoad(loadSubscriptions, onSessionExpired);
-  const subscriptionCount = subscriptions.data?.items.length ?? 0;
-  const loadGoals = useCallback(() => api.goals(), []);
-  const goals = useLoad(loadGoals, onSessionExpired);
 
   useEffect(() => {
     readPushState()
@@ -53,11 +45,18 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
     }
   }
 
+  const automation = automationStatus(tokens.data, events.data);
+  const initials = display
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+
   return (
     <section className="profile">
       <div className="profile-head">
         <span className="avatar" aria-hidden="true">
-          {display[0]?.toUpperCase()}
+          {initials}
         </span>
         {editingName ? (
           <form className="inline-form" onSubmit={saveName}>
@@ -75,79 +74,52 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
             </button>
           </form>
         ) : (
-          <div className="profile-id">
+          <>
             <h2>{display}</h2>
-            <small className="muted block">{profile.email}</small>
-            {profile.created_at && (
-              <small className="muted block">
-                Na Pocket desde {joined.format(new Date(profile.created_at))}
-              </small>
-            )}
-          </div>
-        )}
-        {!editingName && (
-          <button type="button" className="link" onClick={() => setEditingName(true)}>
-            Editar
-          </button>
+            <small className="muted">{profile.email}</small>
+            <button type="button" className="pill-button" onClick={() => setEditingName(true)}>
+              Editar perfil
+            </button>
+          </>
         )}
       </div>
 
       {error && <p className="error">{error}</p>}
 
-      <h2 className="menu-title">Gestão</h2>
       <div className="card menu">
         <MenuLink
-          icon="🎯"
-          label="Objetivos de poupança"
-          detail={goalsDetail(goals.data)}
-          onClick={() => navigate("/perfil/objetivos")}
-        />
-        <MenuLink icon="📊" label="Orçamentos" onClick={() => navigate("/orcamentos")} />
-        <MenuLink
-          icon="🔁"
-          label="Subscrições"
-          detail={
-            subscriptions.data && subscriptionCount > 0
-              ? `${subscriptionCount} · ${formatMoney(subscriptions.data.monthly_total)} por mês`
-              : undefined
+          Icon={Zap}
+          label="Registo automático"
+          value={automationShort(automation)}
+          tone={
+            automation?.tone === "on" ? "on" : automation?.tone === "alert" ? "alert" : undefined
           }
-          onClick={() => navigate("/perfil/subscricoes")}
+          onClick={() => navigate("/perfil/automacao")}
         />
         <MenuLink
-          icon="🔒"
-          label="Privacidade e conta"
+          Icon={Bell}
+          label="Notificações"
+          value={push === "loading" ? "" : push === "on" ? "Ativas" : "Desligadas"}
+          onClick={() => navigate("/perfil/notificacoes")}
+        />
+        <MenuLink
+          Icon={Target}
+          label="Orçamentos e objetivos"
+          onClick={() => navigate("/orcamentos")}
+        />
+        <MenuLink
+          Icon={ShieldCheck}
+          label="Privacidade e dados"
           onClick={() => navigate("/perfil/privacidade")}
         />
       </div>
 
-      <h2 className="menu-title">Definições</h2>
-      <div className="card menu">
-        <MenuLink
-          icon="🔔"
-          label="Notificações"
-          value={push === "loading" ? "" : push === "on" ? "Ligadas" : "Desligadas"}
-          onClick={() => navigate("/perfil/notificacoes")}
-        />
-        <MenuLink
-          icon="⚡"
-          label="Registo automático"
-          value={automationShort(automationStatus(tokens.data, events.data))}
-          alert={automationStatus(tokens.data, events.data)?.tone === "alert"}
-          onClick={() => navigate("/perfil/automacao")}
-        />
-      </div>
-
-      <button type="button" className="secondary wide" onClick={onLogout}>
-        Sair
+      <button type="button" className="logout-button" onClick={onLogout}>
+        Terminar sessão
       </button>
+      <small className="muted app-version">Pocket · Feito em Portugal</small>
     </section>
   );
-}
-
-function goalsDetail(goals: Goal[] | null): string | undefined {
-  if (!goals || goals.length === 0) return undefined;
-  const saved = goals.reduce((sum, g) => sum + Number(g.saved_amount), 0);
-  return `${goals.length} ${goals.length === 1 ? "objetivo" : "objetivos"} · ${formatMoney(saved)} poupados`;
 }
 
 function automationShort(status: Status | null): string {
@@ -159,32 +131,31 @@ function automationShort(status: Status | null): string {
 }
 
 function MenuLink({
-  icon,
+  Icon,
   label,
-  detail,
   value,
-  alert,
+  tone,
   onClick,
 }: {
-  icon: string;
+  Icon: LucideIcon;
   label: string;
-  detail?: string;
   value?: string;
-  alert?: boolean;
+  tone?: "on" | "alert";
   onClick: () => void;
 }) {
   return (
     <button type="button" onClick={onClick}>
       <span className="menu-icon" aria-hidden="true">
-        {icon}
+        <Icon size={18} strokeWidth={2} />
       </span>
-      <span className="menu-label">
-        {label}
-        {detail && <small className="muted block">{detail}</small>}
-      </span>
-      {value !== undefined && (
-        <small className={alert ? "menu-value status-alert" : "menu-value muted"}>{value}</small>
-      )}
+      <span className="menu-label">{label}</span>
+      {value ? (
+        <small
+          className={`menu-value ${tone === "on" ? "status-on" : tone === "alert" ? "status-alert" : "muted"}`}
+        >
+          {value}
+        </small>
+      ) : null}
       <ChevronRight size={18} className="muted" aria-hidden="true" />
     </button>
   );

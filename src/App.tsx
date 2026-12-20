@@ -50,7 +50,7 @@ const TITLES: Record<string, string> = {
   "/perfil/privacidade": "Privacidade e conta",
   "/perfil/subscricoes": "Subscrições",
   "/perfil/objetivos": "Objetivos",
-  "/orcamentos": "Orçamentos",
+  "/orcamentos": "Orçamentos e objetivos",
 };
 
 export function App() {
