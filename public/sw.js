@@ -1,6 +1,6 @@
 // Service worker da Pocket: abre a app sem rede e acelera os arranques.
 // Só guarda ficheiros da própria app; os pedidos à API (outro domínio) nunca são guardados.
-const CACHE = "pocket-v3";
+const CACHE = "pocket-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -24,26 +24,26 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  // Abrir a app: primeiro a versão guardada (instantâneo e sem rede), e em segundo plano
-  // vai buscar a nova, que fica para a próxima abertura.
+  // Abrir a app: primeiro a rede, para nunca abrir uma versão antiga que pede ficheiros que
+  // já não existem no servidor (ecrã em branco depois de uma atualização). Se a rede não
+  // responder em 3 s, ou não houver rede, abre a versão guardada.
   const isAppShell =
     request.mode === "navigate" &&
     (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html"));
   if (isAppShell) {
-    const fresh = fetch(request)
-      .then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
-        }
-        return response;
-      })
-      .catch(() => undefined);
-    event.waitUntil(fresh);
+    const fresh = fetch(request, { cache: "no-store" }).then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
+      }
+      return response;
+    });
+    const cached = () => caches.match("./index.html");
+    const timeout = new Promise((resolve) => setTimeout(resolve, 3000)).then(cached);
     event.respondWith(
-      caches
-        .match("./index.html")
-        .then((cached) => cached || fresh.then((response) => response || Response.error())),
+      Promise.race([fresh.catch(cached), timeout]).then(
+        (response) => response || fresh.catch(() => Response.error()),
+      ),
     );
     return;
   }

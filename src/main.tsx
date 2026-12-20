@@ -8,6 +8,22 @@ import { initNativePush } from "./nativePush";
 import { hasSeenOnboarding } from "./onboarding";
 import "./styles.css";
 
+// Depois de uma atualização, a versão guardada pelo service worker pode pedir ecrãs (ficheiros
+// em assets/) que já não existem no servidor, e a app ficava em branco. Quando isso acontece,
+// apagamos a cópia guardada e recarregamos uma vez, já com a versão nova.
+const RELOAD_KEY = "pocket.reloadedAt";
+window.addEventListener("vite:preloadError", (event) => {
+  const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+  if (Date.now() - last < 10_000) return; // já tentámos há pouco: não entrar em ciclo
+  event.preventDefault();
+  sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  const clear =
+    "caches" in window
+      ? caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+      : Promise.resolve();
+  clear.catch(() => undefined).finally(() => window.location.reload());
+});
+
 async function start() {
   // Começa a acordar a API logo, enquanto a app mostra os dados guardados.
   wakeApi();
