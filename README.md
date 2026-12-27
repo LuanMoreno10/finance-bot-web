@@ -4,6 +4,7 @@ App web (PWA) da Pocket, sobre a API do [finance-whatsapp-bot](https://github.co
 
 - **Resumo:** saldo do mês (entradas menos saídas), cartões, gastos por categoria, orçamentos e os últimos 6 meses de entradas e saídas.
 - **Movimentos:** lista por dia ao estilo Revolut, com onde foi ou de quem veio, cartão e categoria; filtros por tipo, categoria e cartão. O botão **+** regista uma saída ou entrada em qualquer ecrã.
+- **Conta bancária:** em Perfil, liga o banco (só leitura) para as entradas, os débitos diretos e as transferências aparecerem sozinhos. Configura-se na API (ver o README de lá).
 - **Cartões:** cartões "visuais" ao estilo Wallet (nome, banco, últimos 4 dígitos, cor), com o total do mês. Nunca se pede o número completo.
 - **Perfil:** nome, casa e membros, registo automático (chave para o Atalho do iPhone e para o MacroDroid no Android), orçamentos, exportar dados, terminar sessões, apagar conta.
 - **Onboarding** na primeira abertura, com os planos Grátis e Pro.

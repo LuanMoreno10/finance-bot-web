@@ -1,5 +1,5 @@
 import { CreditCard, Home, List, Plus, User } from "lucide-react";
-import { lazy, Suspense, useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 
 import { api } from "./api";
 import { forgetNativeDevice } from "./nativePush";
@@ -24,6 +24,7 @@ const Subscriptions = lazy(() =>
 const Automation = lazy(() =>
   import("./pages/profile/Automation").then((m) => ({ default: m.Automation })),
 );
+const Bank = lazy(() => import("./pages/profile/Bank").then((m) => ({ default: m.Bank })));
 const Notifications = lazy(() =>
   import("./pages/profile/Notifications").then((m) => ({ default: m.Notifications })),
 );
@@ -46,6 +47,7 @@ const TITLES: Record<string, string> = {
   "/cartoes": "Cartões",
   "/perfil": "Perfil",
   "/perfil/automacao": "Registo automático",
+  "/perfil/banco": "Conta bancária",
   "/perfil/notificacoes": "Notificações",
   "/perfil/privacidade": "Privacidade e conta",
   "/perfil/subscricoes": "Subscrições",
@@ -98,6 +100,21 @@ function Shell({
   const cards = useLoad(loadCards, expire);
   const cardList = cards.data ?? [];
 
+  // Ao abrir ou voltar à app, traz do banco o que houver de novo. A API ignora o pedido se já
+  // leu há pouco; sem banco ligado ou sem rede não há nada para mostrar.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      api.syncBank(true).then(
+        ({ created }) => created > 0 && bump(),
+        () => undefined,
+      );
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [bump]);
+
   async function logout() {
     await forgetNativeDevice();
     await api.logout().catch(() => undefined);
@@ -131,6 +148,8 @@ function Shell({
     );
   } else if (path === "/perfil/automacao") {
     page = <Automation cards={cardList} onChanged={bump} onSessionExpired={expire} />;
+  } else if (path === "/perfil/banco") {
+    page = <Bank onChanged={bump} onSessionExpired={expire} />;
   } else if (path === "/perfil/notificacoes") {
     page = <Notifications onProfileChange={updateProfile} onSessionExpired={expire} />;
   } else if (path === "/perfil/privacidade") {

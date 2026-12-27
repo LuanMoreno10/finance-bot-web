@@ -134,6 +134,18 @@ export type ActiveSession = {
   current: boolean;
 };
 
+export type BankConnection = {
+  id: number;
+  bank: string;
+  status: "active" | "expired";
+  valid_until: string | null;
+  last_synced_at: string | null;
+  last_error: string | null;
+  accounts: { name: string | null; last4: string | null }[];
+};
+
+export type BankOverview = { enabled: boolean; connections: BankConnection[] };
+
 export type Subscription = {
   name: string;
   category: Category;
@@ -329,6 +341,19 @@ export const api = {
     request<Expense>(`/me/ingest-events/${id}/expense`, {
       method: "POST",
       body: JSON.stringify(input),
+    }),
+  bank: () => request<BankOverview>("/me/bank"),
+  banks: () => request<{ name: string }[]>("/me/bank/banks"),
+  connectBank: (bank: string) =>
+    request<{ url: string }>("/me/bank/connections", {
+      method: "POST",
+      body: JSON.stringify({ bank }),
+    }),
+  disconnectBank: (id: number) => request<void>(`/me/bank/connections/${id}`, { method: "DELETE" }),
+  /** `ifStale`: só vai ao banco se a última leitura já tiver mais de meia hora. */
+  syncBank: (ifStale = false) =>
+    request<{ created: number }>(`/me/bank/sync${ifStale ? "?if_stale=true" : ""}`, {
+      method: "POST",
     }),
   pushStatus: () => request<PushStatus>("/me/push"),
   savePushSubscription: (subscription: PushSubscriptionJSON) =>
