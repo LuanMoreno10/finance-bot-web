@@ -1,7 +1,15 @@
-import { Bell, ChevronRight, ShieldCheck, Target, Zap, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  ChevronRight,
+  Landmark,
+  ShieldCheck,
+  Target,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import { api } from "../api";
+import { api, type BankOverview } from "../api";
 import { readPushState, type PushState } from "../push";
 import { navigate } from "../router";
 import type { Profile as ProfileData } from "../session";
@@ -25,6 +33,9 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
   const tokens = useLoad(loadTokens, onSessionExpired);
   const loadEvents = useCallback(() => api.ingestEvents(), []);
   const events = useLoad(loadEvents, onSessionExpired);
+
+  const loadBank = useCallback(() => api.bank(), []);
+  const bank = useLoad(loadBank, onSessionExpired);
 
   useEffect(() => {
     readPushState()
@@ -97,6 +108,19 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
           onClick={() => navigate("/perfil/automacao")}
         />
         <MenuLink
+          Icon={Landmark}
+          label="Conta bancária"
+          value={bankShort(bank.data)}
+          tone={
+            bank.data?.connections.some((c) => c.status === "expired")
+              ? "alert"
+              : bank.data?.connections.length
+                ? "on"
+                : undefined
+          }
+          onClick={() => navigate("/perfil/banco")}
+        />
+        <MenuLink
           Icon={Bell}
           label="Notificações"
           value={push === "loading" ? "" : push === "on" ? "Ativas" : "Desligadas"}
@@ -120,6 +144,12 @@ export function Profile({ profile, onProfileChange, onLogout, onSessionExpired }
       <small className="muted app-version">Pocket · Feito em Portugal</small>
     </section>
   );
+}
+
+function bankShort(bank: BankOverview | null): string {
+  if (!bank) return "";
+  if (bank.connections.length === 0) return "Desligada";
+  return bank.connections.some((c) => c.status === "expired") ? "Ligar outra vez" : "Ligada";
 }
 
 function automationShort(status: Status | null): string {
