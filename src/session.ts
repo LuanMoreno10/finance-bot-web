@@ -28,10 +28,14 @@ function clearCache(): void {
 export function loadSession(): Session | null {
   try {
     const raw = readSecret(KEY);
-    if (!raw) return null;
+    if (!raw) {
+      clearCache();
+      return null;
+    }
     const session = JSON.parse(raw) as Session;
     if (new Date(session.expiresAt).getTime() <= Date.now()) {
-      writeSecret(KEY, null);
+      // Sem sessão, os movimentos guardados para abrir depressa também não ficam no telemóvel.
+      clearSession();
       return null;
     }
     return session;

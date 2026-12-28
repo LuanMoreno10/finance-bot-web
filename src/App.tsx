@@ -2,7 +2,7 @@ import { CreditCard, Home, List, Plus, User } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 
 import { api } from "./api";
-import { forgetNativeDevice } from "./nativePush";
+import { disablePush, refreshPush } from "./push";
 import { SyncPill } from "./components/SyncPill";
 import { TransactionForm } from "./components/TransactionForm";
 import { Cards } from "./pages/Cards";
@@ -115,8 +115,13 @@ function Shell({
     return () => document.removeEventListener("visibilitychange", refresh);
   }, [bump]);
 
+  useEffect(() => {
+    refreshPush().catch(() => undefined);
+  }, []);
+
   async function logout() {
-    await forgetNativeDevice();
+    // Este dispositivo deixa de receber os avisos desta pessoa.
+    await disablePush().catch(() => undefined);
     await api.logout().catch(() => undefined);
     expire();
     navigate("/login");
