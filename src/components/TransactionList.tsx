@@ -25,10 +25,9 @@ export function TransactionList({ items, cards, onSelect }: Props) {
   return (
     <div className="tx-days">
       {[...days.entries()].map(([day, list]) => {
-        const net = list.reduce(
-          (sum, item) => sum + (item.kind === "income" ? 1 : -1) * Number(item.amount),
-          0,
-        );
+        const net = list
+          .filter((item) => !item.own_transfer)
+          .reduce((sum, item) => sum + (item.kind === "income" ? 1 : -1) * Number(item.amount), 0);
         return (
           <section key={day} className="tx-day">
             <header>
@@ -41,7 +40,7 @@ export function TransactionList({ items, cards, onSelect }: Props) {
               {list.map((item) => {
                 const card = item.card_id ? cardsById.get(item.card_id) : undefined;
                 const details = [
-                  CATEGORY_LABELS[item.category],
+                  item.own_transfer ? "Entre contas tuas" : CATEGORY_LABELS[item.category],
                   card ? `${card.name}${card.last4 ? ` ·${card.last4}` : ""}` : null,
                 ].filter(Boolean);
                 return (
@@ -62,7 +61,9 @@ export function TransactionList({ items, cards, onSelect }: Props) {
                           )}
                         </small>
                       </span>
-                      <strong className={`tx-amount ${item.kind}`}>
+                      <strong
+                        className={`tx-amount ${item.own_transfer ? "own-transfer" : item.kind}`}
+                      >
                         {signedMoney(item.amount, item.kind)}
                       </strong>
                     </button>

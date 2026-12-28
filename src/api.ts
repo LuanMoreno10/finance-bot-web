@@ -24,10 +24,13 @@ export type Expense = {
   merchant: string | null;
   card_id: number | null;
   date: string;
+  /** Dinheiro que só mudou de conta: aparece na lista, mas não conta nos totais. */
+  own_transfer?: boolean;
   created_at: string;
 };
 
 export type ExpenseInput = {
+  own_transfer?: boolean;
   amount: string;
   category: Category;
   description: string | null;

@@ -50,6 +50,7 @@ export function TransactionForm({
     expense?.description ?? prefill?.description ?? "",
   );
   const [date, setDate] = useState(expense?.date ?? prefill?.date ?? todayIso());
+  const [ownTransfer, setOwnTransfer] = useState(expense?.own_transfer ?? false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -90,6 +91,7 @@ export function TransactionForm({
         card_id: cardId,
         description: description.trim() || null,
         date,
+        own_transfer: ownTransfer,
       }),
     );
   }
@@ -209,6 +211,19 @@ export function TransactionForm({
               maxLength={255}
               placeholder="Opcional"
               onChange={(e) => setDescription(e.target.value)}
+            />
+          </label>
+          <label className="field-row own-transfer-row">
+            <span>
+              Entre contas minhas
+              <small className="block">Não conta como entrada nem saída</small>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              checked={ownTransfer}
+              onChange={(e) => setOwnTransfer(e.target.checked)}
             />
           </label>
         </div>
