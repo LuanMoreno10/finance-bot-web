@@ -48,7 +48,7 @@ export const CATEGORY_ICONS: Record<Category, string> = {
   viagens: "✈️",
   salario: "💼",
   transferencias: "↔️",
-  outros: "•",
+  outros: "💶",
 };
 
 // Tons naturais que combinam com o verde da Pocket e continuam distinguíveis entre si.

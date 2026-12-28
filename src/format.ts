@@ -19,6 +19,12 @@ export function formatMoney(value: string | number): string {
   return money.format(Number(value));
 }
 
+/** Parte de um total em percentagem inteira; o que é pouco mas não é zero fica "<1%". */
+export function formatShare(value: number, total: number): string {
+  const percent = total > 0 ? (value / total) * 100 : 0;
+  return percent > 0 && percent < 1 ? "<1%" : `${Math.round(percent)}%`;
+}
+
 export function formatDate(iso: string): string {
   const [year, month, day] = iso.split("-");
   return `${day}/${month}/${year}`;
