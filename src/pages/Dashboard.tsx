@@ -6,7 +6,7 @@ import { CardVisual } from "../components/CardVisual";
 import { MerchantAvatar } from "../components/MerchantAvatar";
 import { MonthPicker } from "../components/MonthPicker";
 import { CATEGORY_COLORS, CATEGORY_LABELS } from "../categories";
-import { currentMonth, dayLabel, formatMoney, signedMoney } from "../format";
+import { currentMonth, dayLabel, formatMoney, formatShare, signedMoney } from "../format";
 import { navigate } from "../router";
 import { useLoad } from "../useLoad";
 
@@ -47,6 +47,7 @@ export function Dashboard({ cards, version, onSessionExpired }: Props) {
   const slices = (data?.by_category ?? [])
     .map((item) => ({ ...item, value: Number(item.total) }))
     .sort((a, b) => b.value - a.value);
+  const slicesTotal = slices.reduce((sum, slice) => sum + slice.value, 0);
 
   return (
     <section>
@@ -128,15 +129,16 @@ export function Dashboard({ cards, version, onSessionExpired }: Props) {
         {slices.length === 0 ? (
           <p className="muted">{summary.loading ? "A carregar…" : "Sem despesas neste mês."}</p>
         ) : (
-          <div className="split">
+          <div className="category-split">
             <Suspense fallback={<div className="chart-donut chart-loading" />}>
-              <CategoryDonut slices={slices} />
+              <CategoryDonut slices={slices} total={slicesTotal} />
             </Suspense>
             <ul className="legend">
               {slices.map((slice) => (
                 <li key={slice.category}>
                   <span className="dot" style={{ background: CATEGORY_COLORS[slice.category] }} />
-                  <span>{CATEGORY_LABELS[slice.category]}</span>
+                  <span className="legend-name">{CATEGORY_LABELS[slice.category]}</span>
+                  <small className="muted">{formatShare(slice.value, slicesTotal)}</small>
                   <strong>{formatMoney(slice.value)}</strong>
                 </li>
               ))}

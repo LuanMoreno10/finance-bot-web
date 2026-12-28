@@ -18,17 +18,23 @@ import { formatMoney, MONTH_NAMES } from "../format";
 
 export type Slice = { category: Category; value: number };
 
-export function CategoryDonut({ slices }: { slices: Slice[] }) {
+export function CategoryDonut({ slices, total }: { slices: Slice[]; total: number }) {
   return (
     <div className="chart-donut">
+      <div className="donut-total">
+        <small className="muted">Total</small>
+        <strong>{formatMoney(total)}</strong>
+      </div>
       <ResponsiveContainer>
         <PieChart>
           <Pie
             data={slices}
             dataKey="value"
             nameKey="category"
-            innerRadius="58%"
-            outerRadius="95%"
+            innerRadius="70%"
+            outerRadius="98%"
+            startAngle={90}
+            endAngle={-270}
             paddingAngle={slices.length > 1 ? 2 : 0}
           >
             {slices.map((slice) => (

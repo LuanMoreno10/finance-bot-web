@@ -246,14 +246,39 @@ nav a.active {
   padding: 0.3rem;
 }
 
-.split {
+/* Gastos por categoria: no telemóvel o gráfico fica por cima da legenda, para os nomes e os
+   valores terem a largura toda; em ecrãs largos ficam lado a lado. */
+.category-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
   align-items: center;
 }
+@media (min-width: 560px) {
+  .category-split {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
 .chart-donut {
-  height: 180px;
+  position: relative;
+  width: 100%;
+  max-width: 200px;
+  height: 200px;
+  margin: 0 auto;
+}
+.donut-total {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.donut-total strong {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
 }
 .chart-bars {
   height: 200px;
@@ -263,14 +288,25 @@ nav a.active {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.4rem;
+  gap: 0.6rem;
 }
 .legend li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(5rem, auto);
   gap: 0.5rem;
   align-items: center;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+}
+.legend-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.legend small,
+.legend strong {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .dot {
   width: 10px;
