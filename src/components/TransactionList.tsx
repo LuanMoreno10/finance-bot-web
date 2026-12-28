@@ -1,6 +1,7 @@
 import type { Card, Expense } from "../api";
 import { CATEGORY_LABELS } from "../categories";
 import { dayLabel, signedMoney } from "../format";
+import { displayName } from "../merchants";
 import { MerchantAvatar } from "./MerchantAvatar";
 
 type Props = {
@@ -10,7 +11,8 @@ type Props = {
 };
 
 function title(expense: Expense): string {
-  return expense.merchant || expense.description || CATEGORY_LABELS[expense.category];
+  const name = expense.merchant || expense.description;
+  return name ? displayName(name) : CATEGORY_LABELS[expense.category];
 }
 
 export function TransactionList({ items, cards, onSelect }: Props) {

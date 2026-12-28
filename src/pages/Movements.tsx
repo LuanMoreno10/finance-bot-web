@@ -68,8 +68,12 @@ export function Movements({ cards, version, onChanged, onSessionExpired }: Props
         ))}
       </div>
       <div className="toolbar">
-        <select value={category} onChange={(e) => setCategory(e.target.value as Category | "")}>
-          <option value="">Todas as categorias</option>
+        <select
+          aria-label="Filtrar por categoria"
+          value={category}
+          onChange={(e) => setCategory(e.target.value as Category | "")}
+        >
+          <option value="">Categorias</option>
           {CATEGORIES.map((item) => (
             <option key={item} value={item}>
               {CATEGORY_LABELS[item]}
@@ -78,10 +82,11 @@ export function Movements({ cards, version, onChanged, onSessionExpired }: Props
         </select>
         {cards.length > 0 && (
           <select
+            aria-label="Filtrar por cartão"
             value={cardId}
             onChange={(e) => setCardId(e.target.value ? Number(e.target.value) : "")}
           >
-            <option value="">Todos os cartões</option>
+            <option value="">Cartões</option>
             {cards.map((card) => (
               <option key={card.id} value={card.id}>
                 {card.name}

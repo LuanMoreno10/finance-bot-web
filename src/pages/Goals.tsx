@@ -2,7 +2,7 @@ import { Plus, X } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 
 import { api, type Goal, type GoalInput } from "../api";
-import { formatMoney, todayIso } from "../format";
+import { decimalInput, formatMoney, todayIso } from "../format";
 import { useLoad } from "../useLoad";
 import { BackToProfile } from "./profile/shared";
 
@@ -212,8 +212,8 @@ function GoalForm({
 }) {
   const [name, setName] = useState(goal?.name ?? "");
   const [emoji, setEmoji] = useState(goal?.emoji ?? "🎯");
-  const [targetAmount, setTargetAmount] = useState(goal?.target_amount ?? "");
-  const [savedAmount, setSavedAmount] = useState(goal ? goal.saved_amount : "");
+  const [targetAmount, setTargetAmount] = useState(decimalInput(goal?.target_amount ?? ""));
+  const [savedAmount, setSavedAmount] = useState(goal ? decimalInput(goal.saved_amount) : "");
   const [targetDate, setTargetDate] = useState(goal?.target_date ?? "");
   const { busy, error, setError, run } = useSubmit(onClose);
 

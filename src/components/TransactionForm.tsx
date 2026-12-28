@@ -3,14 +3,14 @@ import { useState, type FormEvent } from "react";
 
 import type { Card, Expense, ExpenseInput } from "../api";
 import {
-  CATEGORY_ICONS,
   CATEGORY_LABELS,
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
   type Category,
   type Kind,
 } from "../categories";
-import { todayIso } from "../format";
+import { decimalInput, todayIso } from "../format";
+import { CategoryIcon } from "./CategoryIcon";
 
 export type Prefill = { amount?: string; merchant?: string; description?: string; date?: string };
 
@@ -42,7 +42,9 @@ export function TransactionForm({
   onClose,
 }: Props) {
   const [kind, setKind] = useState<Kind>(expense?.kind ?? "expense");
-  const [amount, setAmount] = useState(expense ? expense.amount : (prefill?.amount ?? ""));
+  const [amount, setAmount] = useState(
+    expense ? decimalInput(expense.amount) : (prefill?.amount ?? ""),
+  );
   const [merchant, setMerchant] = useState(expense?.merchant ?? prefill?.merchant ?? "");
   const [category, setCategory] = useState<Category>(expense?.category ?? "alimentacao");
   const [cardId, setCardId] = useState<number | null>(expense?.card_id ?? null);
@@ -162,7 +164,7 @@ export function TransactionForm({
                 className={category === item ? "chip active" : "chip"}
                 onClick={() => setCategory(item)}
               >
-                <span aria-hidden="true">{CATEGORY_ICONS[item]}</span>
+                <CategoryIcon category={item} size={16} />
                 {CATEGORY_LABELS[item]}
               </button>
             ))}

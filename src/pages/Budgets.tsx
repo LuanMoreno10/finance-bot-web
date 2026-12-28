@@ -3,8 +3,8 @@ import { useCallback, useState } from "react";
 
 import { api, type Budget } from "../api";
 import { BudgetBar } from "../components/BudgetBar";
-import { CATEGORIES, CATEGORY_LABELS, type Category } from "../categories";
-import { formatMoney } from "../format";
+import { CATEGORY_LABELS, EXPENSE_CATEGORIES, type Category } from "../categories";
+import { decimalInput } from "../format";
 import { navigate } from "../router";
 import { useLoad } from "../useLoad";
 
@@ -17,10 +17,16 @@ export function Budgets({ onSessionExpired }: { onSessionExpired: () => void }) 
 
   const byCategory = new Map<Category, Budget>((data ?? []).map((b) => [b.category, b]));
 
+  // Primeiro os que já têm orçamento; o salário só aparece se alguém lhe tiver dado um.
+  const categories = [
+    ...(data ?? []).map((b) => b.category),
+    ...EXPENSE_CATEGORIES.filter((c) => !byCategory.has(c)),
+  ];
+
   function startEditing(category: Category) {
     setEditing(category);
     setFormError(null);
-    setValue(byCategory.get(category)?.monthly_limit ?? "");
+    setValue(decimalInput(byCategory.get(category)?.monthly_limit ?? ""));
   }
 
   async function save(category: Category) {
@@ -47,12 +53,12 @@ export function Budgets({ onSessionExpired }: { onSessionExpired: () => void }) 
   return (
     <section>
       <p className="muted intro">
-        Define quanto queres gastar por mês em cada categoria. Os orçamentos são só teus e contam
-        apenas as despesas que tu registaste.
+        Define quanto queres gastar por mês em cada categoria. Com as notificações ligadas,
+        avisamos-te perto do limite.
       </p>
       {error && <p className="error">{error}</p>}
       <div className="card">
-        {CATEGORIES.map((category) => {
+        {categories.map((category) => {
           const budget = byCategory.get(category);
           return (
             <div key={category} className="budget-row">
@@ -83,7 +89,7 @@ export function Budgets({ onSessionExpired }: { onSessionExpired: () => void }) 
                   <BudgetBar budget={budget} />
                   <div className="row-actions">
                     <button type="button" className="link" onClick={() => startEditing(category)}>
-                      Alterar ({formatMoney(budget.monthly_limit)})
+                      Alterar
                     </button>
                     <button
                       type="button"
@@ -97,8 +103,13 @@ export function Budgets({ onSessionExpired }: { onSessionExpired: () => void }) 
               ) : (
                 <div className="budget-empty">
                   <span>{CATEGORY_LABELS[category]}</span>
-                  <button type="button" className="link" onClick={() => startEditing(category)}>
-                    Definir orçamento
+                  <button
+                    type="button"
+                    className="link"
+                    aria-label={`Definir orçamento de ${CATEGORY_LABELS[category]}`}
+                    onClick={() => startEditing(category)}
+                  >
+                    Definir
                   </button>
                 </div>
               )}

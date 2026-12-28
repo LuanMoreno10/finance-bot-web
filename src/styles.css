@@ -3,7 +3,7 @@
   --bg: #f4f3ee;
   --card: #ffffff;
   --text: #14211b;
-  --muted: #6b766f;
+  --muted: #5c6760;
   --border: #e5e3da;
   --hover: #eeece4;
   --accent: #1f4d3a;
@@ -13,11 +13,11 @@
   --hero-to: #12301f;
   --mint: #b9e4c9;
   --ok: #2f8f5b;
-  --warning: #c7811b;
+  --warning: #a8660c;
   --danger: #c2412d;
   --chart-in: #2f8f5b;
   --chart-out: #3f6eae;
-  --shadow: 0 1px 2px rgb(20 33 27 / 4%), 0 8px 24px rgb(20 33 27 / 6%);
+  --shadow: 0 1px 2px rgb(20 33 27 / 5%);
   color-scheme: light;
 }
 
@@ -36,6 +36,8 @@
     --hero-to: #0f2a1d;
     --mint: #b9e4c9;
     --ok: #6fd39a;
+    --warning: #e0a13f;
+    --danger: #f0836f;
     --chart-in: #3fa876;
     --chart-out: #5b93c9;
     --shadow: none;
@@ -62,9 +64,11 @@ h2 {
 }
 h1 {
   font-size: 1.5rem;
+  letter-spacing: -0.02em;
 }
 h2 {
-  font-size: 1rem;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
 }
 small {
   font-size: 0.8rem;
@@ -95,8 +99,8 @@ button.secondary {
   color: var(--text);
 }
 button.danger {
-  background: var(--danger);
   color: #fff;
+  background: #c2412d;
 }
 button.link {
   background: none;
@@ -174,8 +178,8 @@ nav a.active {
   display: grid;
   place-items: center;
   padding: 0;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 45%, transparent);
   flex-shrink: 0;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
 }
 .fab:active {
   transform: scale(0.94);
@@ -185,9 +189,9 @@ nav a.active {
   background: var(--card);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
-  border-radius: 18px;
-  padding: 1rem;
-  margin-bottom: 0.75rem;
+  border-radius: 16px;
+  padding: 1.1rem 1rem;
+  margin-bottom: 1rem;
 }
 .card h2 {
   margin-bottom: 0.75rem;
@@ -196,8 +200,8 @@ nav a.active {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.5rem;
   gap: 0.75rem;
+  margin-bottom: 0.9rem;
 }
 .card-head h2 {
   margin: 0;
@@ -228,12 +232,6 @@ nav a.active {
 .hero-split strong {
   font-variant-numeric: tabular-nums;
 }
-.up {
-  color: var(--danger);
-}
-.down {
-  color: var(--ok);
-}
 
 .muted {
   color: var(--muted);
@@ -243,21 +241,26 @@ nav a.active {
 }
 .intro {
   margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
 }
 
 .month-picker {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 0.5rem 0 0.75rem;
   font-weight: 600;
+  margin: 0.25rem 0 0.75rem;
 }
 .month-picker button {
   background: var(--hover);
   color: var(--text);
-  width: 2.5rem;
-  font-size: 1.2rem;
-  padding: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0;
 }
 
 /* Gastos por categoria: no telemóvel o gráfico fica por cima da legenda, para os nomes e os
@@ -333,6 +336,9 @@ nav a.active {
 .budget {
   margin-bottom: 0.9rem;
 }
+.budget:last-child {
+  margin-bottom: 0;
+}
 .budget-head {
   display: flex;
   justify-content: space-between;
@@ -342,10 +348,10 @@ nav a.active {
   flex-wrap: wrap;
 }
 .bar {
-  height: 10px;
   background: var(--hover);
   border-radius: 999px;
   overflow: hidden;
+  height: 8px;
 }
 .bar > div {
   height: 100%;
@@ -369,6 +375,9 @@ nav a.active {
 .budget-note {
   display: block;
   margin-top: 0.25rem;
+}
+.budget-note.note-ok {
+  color: var(--muted);
 }
 
 .budget-row {
@@ -405,6 +414,15 @@ nav a.active {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
+}
+.toolbar select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  padding-right: 2rem;
+  text-overflow: ellipsis;
+  background: var(--card) no-repeat right 0.75rem center / 0.9rem
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8a82' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 .toolbar button {
   white-space: nowrap;
@@ -615,8 +633,8 @@ button.wide {
   color: #fff;
   border: 0;
   padding: 1.35rem 1.25rem;
-  border-radius: 22px;
-  box-shadow: 0 12px 28px rgb(18 48 31 / 25%);
+  border-radius: 20px;
+  box-shadow: none;
 }
 .hero small {
   opacity: 0.8;
@@ -640,20 +658,15 @@ button.wide {
   flex: 1 1 28%;
   min-width: max-content;
 }
-.hero-split .up,
-.hero-split .down {
-  /* não conta para a largura da coluna: parte em duas linhas */
-  width: 0;
-  min-width: 100%;
-}
 .hero .income {
   color: var(--mint);
 }
-.hero .up,
-.hero .down {
-  color: #fff;
-  opacity: 0.85;
-  font-size: 0.7rem;
+.hero-note {
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 15%);
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 85%);
 }
 
 .chart-key {
@@ -713,8 +726,8 @@ button.wide {
   justify-content: space-between;
   text-align: left;
   font-weight: 600;
-  box-shadow: 0 10px 24px rgb(15 23 42 / 0.25);
   overflow: hidden;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 0.2);
 }
 .wallet-card.compact {
   aspect-ratio: auto;
@@ -880,6 +893,16 @@ button.wide {
   place-items: center;
   font-size: 1.15rem;
   flex: none;
+}
+.tx-avatar.category {
+  color: color-mix(in srgb, var(--category) 75%, black);
+  background: color-mix(in srgb, var(--category) 14%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .tx-avatar.category {
+    color: color-mix(in srgb, var(--category) 55%, white);
+    background: color-mix(in srgb, var(--category) 24%, transparent);
+  }
 }
 .tx-text {
   display: flex;
@@ -2224,10 +2247,17 @@ button.secondary.outline {
   margin-bottom: 0.75rem;
 }
 
+/* Foco visível para quem usa teclado ou leitor de ecrã */
+:where(button, a, input, select, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* ---- Movimentos entre contas próprias ---- */
 
 .own-transfer {
   color: var(--muted);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .sheet label.own-transfer-row {
