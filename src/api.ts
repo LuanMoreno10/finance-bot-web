@@ -190,6 +190,13 @@ function writeCache(path: string, value: unknown): void {
   }
 }
 
+// Versões anteriores guardavam aqui uma cópia de cada exportação.
+try {
+  localStorage.removeItem(`${CACHE_PREFIX}/me/export`);
+} catch {
+  // ignorado
+}
+
 /** Acorda a API (o plano grátis do Render adormece) sem esperar pela resposta. */
 export function wakeApi(): void {
   fetch(`${API_URL}/ping`, { method: "GET", cache: "no-store" }).catch(() => undefined);
@@ -221,8 +228,11 @@ async function send<T>(path: string, options: RequestInit, isRead: boolean): Pro
   return data;
 }
 
-function request<T>(path: string, options: RequestInit = {}): CachedPromise<T> {
-  const isRead = (options.method ?? "GET").toUpperCase() === "GET";
+function request<T>(
+  path: string,
+  options: RequestInit = {},
+  isRead = (options.method ?? "GET").toUpperCase() === "GET",
+): CachedPromise<T> {
   const work = send<T>(path, options, isRead);
   const promise: CachedPromise<T> = isRead ? trackSync(work) : work;
   if (isRead) promise.cached = readCache<T>(path);
@@ -325,7 +335,8 @@ export const api = {
   subscriptions: () => request<Subscriptions>("/me/subscriptions"),
   deleteAccount: () => request<void>("/me", { method: "DELETE" }),
   logoutEverywhere: () => request<void>("/me/sessions", { method: "DELETE" }),
-  exportData: () => request<unknown>("/me/export"),
+  // Nunca se guarda: seria uma cópia de tudo esquecida no dispositivo.
+  exportData: () => request<unknown>("/me/export", {}, false),
   cards: () => request<Card[]>("/me/cards"),
   createCard: (input: CardInput) =>
     request<Card>("/me/cards", { method: "POST", body: JSON.stringify(input) }),

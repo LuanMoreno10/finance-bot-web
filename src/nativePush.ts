@@ -21,7 +21,7 @@ async function sendToken(token: string): Promise<void> {
   await Preferences.set({ key: TOKEN_KEY, value: token });
 }
 
-/** No arranque: abrir o ecrã certo ao tocar numa notificação e manter o token atualizado. */
+/** No arranque: abrir o ecrã certo ao tocar numa notificação e guardar o token quando muda. */
 export function initNativePush(): void {
   if (!isNative) return;
   PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
@@ -32,11 +32,12 @@ export function initNativePush(): void {
   PushNotifications.addListener("registration", ({ value }: Token) => {
     sendToken(value).catch(() => undefined);
   });
-  PushNotifications.checkPermissions()
-    .then(async ({ receive }) => {
-      if (receive === "granted" && (await savedToken())) await PushNotifications.register();
-    })
-    .catch(() => undefined);
+}
+
+/** Liga este telemóvel à sessão atual. O token chega pelo "registration" de `initNativePush`. */
+export async function refreshNative(): Promise<void> {
+  const { receive } = await PushNotifications.checkPermissions();
+  if (receive === "granted" && (await savedToken())) await PushNotifications.register();
 }
 
 export type NativeState = "server-off" | "denied" | "off" | "on";
@@ -83,10 +84,4 @@ export async function disableNative(): Promise<NativeState> {
   await Preferences.remove({ key: TOKEN_KEY });
   await PushNotifications.unregister().catch(() => undefined);
   return "off";
-}
-
-/** Ao sair da conta: este telemóvel deixa de receber os avisos desta pessoa. */
-export async function forgetNativeDevice(): Promise<void> {
-  if (!isNative) return;
-  await disableNative().catch(() => undefined);
 }

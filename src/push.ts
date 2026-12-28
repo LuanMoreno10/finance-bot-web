@@ -4,7 +4,7 @@
 // - App das lojas: notificações nativas, em nativePush.ts.
 import { api } from "./api";
 import { isNative } from "./native";
-import { disableNative, enableNative, readNativeState } from "./nativePush";
+import { disableNative, enableNative, readNativeState, refreshNative } from "./nativePush";
 
 export type PushState =
   "loading" | "needs-install" | "unsupported" | "server-off" | "denied" | "off" | "on";
@@ -80,4 +80,16 @@ export async function disablePush(): Promise<PushState> {
     await subscription.unsubscribe();
   }
   return "off";
+}
+
+/**
+ * Regista outra vez este dispositivo, se já tinha as notificações ligadas. A API associa-o à
+ * sessão atual: terminar a sessão de um telemóvel perdido desliga-lhe também as notificações.
+ */
+export async function refreshPush(): Promise<void> {
+  if (isNative) return refreshNative();
+  if (!browserSupportsPush() || Notification.permission !== "granted") return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  const subscription = await reg?.pushManager.getSubscription();
+  if (subscription) await api.savePushSubscription(subscription.toJSON());
 }
