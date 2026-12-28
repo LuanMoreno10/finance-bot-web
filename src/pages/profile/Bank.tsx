@@ -6,6 +6,11 @@ import { BackToProfile, whenLabel, type Status } from "./shared";
 
 type Props = { onChanged: () => void; onSessionExpired: () => void };
 
+// No iPhone, a app do ecrã principal não partilha a sessão com o Safari. O banco confirma na app
+// dele e volta sempre ao Safari, por isso a autorização tem de começar lá; senão a página da
+// Enable Banking responde "Authentication session has expired".
+const isHomeScreenApp = (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
 const day = new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "long", year: "numeric" });
 
 function connectionStatus(connection: BankConnection): Status {
@@ -23,6 +28,8 @@ export function Bank({ onChanged, onSessionExpired }: Props) {
   const [banks, setBanks] = useState<string[] | null>(null);
   const [choice, setChoice] = useState("");
   const [busy, setBusy] = useState<"banks" | "connect" | "sync" | "disconnect" | null>(null);
+  const [safariUrl, setSafariUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,6 +41,7 @@ export function Bank({ onChanged, onSessionExpired }: Props) {
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
       setBusy(null);
+      setSafariUrl(null);
       reload();
     };
     document.addEventListener("visibilitychange", onVisible);
@@ -68,8 +76,11 @@ export function Bank({ onChanged, onSessionExpired }: Props) {
 
   const connect = (bank: string) =>
     run("connect", async () => {
+      setSafariUrl(null);
+      setCopied(false);
       const { url } = await api.connectBank(bank);
-      window.location.assign(url);
+      if (isHomeScreenApp) setSafariUrl(url);
+      else window.location.assign(url);
     });
 
   const sync = () =>
@@ -102,8 +113,8 @@ export function Bank({ onChanged, onSessionExpired }: Props) {
     <section className="profile">
       <BackToProfile />
       <p className="muted intro">
-        Entradas, débitos diretos e transferências aparecem sozinhos em Movimentos, mesmo com a app
-        fechada. A Pocket só pode ler a conta.
+        Tudo o que entra e sai da conta aparece sozinho em Movimentos, mesmo com a app fechada. A
+        Pocket só pode ler a conta.
       </p>
 
       {connections.map((connection) => {
@@ -220,12 +231,36 @@ export function Bank({ onChanged, onSessionExpired }: Props) {
         </div>
       )}
 
+      {safariUrl && (
+        <div className="card bank-safari">
+          <strong>Continua no Safari</strong>
+          <p className="muted small">
+            No iPhone, o banco só consegue concluir se começares no Safari. No fim, volta aqui.
+          </p>
+          <a className="button-link" href={safariUrl.replace(/^https:/, "x-safari-https:")}>
+            Abrir no Safari
+          </a>
+          <button
+            type="button"
+            className="link"
+            onClick={() =>
+              navigator.clipboard?.writeText(safariUrl).then(
+                () => setCopied(true),
+                () => setError("Não foi possível copiar."),
+              )
+            }
+          >
+            {copied ? "Copiada. Cola-a no Safari." : "Não abriu? Copiar a ligação"}
+          </button>
+        </div>
+      )}
+
       {note && <p className="muted small">{note}</p>}
       {(error ?? loadError) && <p className="error">{error ?? loadError}</p>}
 
       <p className="muted small">
-        Os pagamentos com cartão continuam a chegar pelo Registo automático, por isso não são
-        importados do banco.
+        Os pagamentos com cartão podem demorar uns dias a chegar do banco. Os que já entraram pelo
+        Registo automático não se repetem.
       </p>
     </section>
   );

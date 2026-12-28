@@ -42,8 +42,11 @@ export function Movements({ cards, version, onChanged, onSessionExpired }: Props
   const { data, error, loading, reload } = useLoad(load, onSessionExpired);
 
   const items = data ?? [];
-  const spent = items.filter((i) => i.kind === "expense").reduce((s, i) => s + Number(i.amount), 0);
-  const received = items
+  const counted = items.filter((i) => !i.own_transfer);
+  const spent = counted
+    .filter((i) => i.kind === "expense")
+    .reduce((s, i) => s + Number(i.amount), 0);
+  const received = counted
     .filter((i) => i.kind === "income")
     .reduce((s, i) => s + Number(i.amount), 0);
 

@@ -115,9 +115,14 @@ export function Dashboard({ cards, version, onSessionExpired }: Props) {
                 <MerchantAvatar merchant={item.merchant} category={item.category} />
                 <span className="mini-main">
                   <strong>{item.merchant || item.description || "Entrada"}</strong>
-                  <small className="muted">{dayLabel(item.date)}</small>
+                  <small className="muted">
+                    {dayLabel(item.date)}
+                    {item.own_transfer && " · entre contas tuas"}
+                  </small>
                 </span>
-                <strong className="income-amount">{signedMoney(item.amount, "income")}</strong>
+                <strong className={item.own_transfer ? "own-transfer" : "income-amount"}>
+                  {signedMoney(item.amount, "income")}
+                </strong>
               </li>
             ))}
           </ul>
