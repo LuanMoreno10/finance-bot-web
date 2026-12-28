@@ -66,8 +66,8 @@ export function HistoryBars({ history }: { history: MonthTotal[] }) {
             formatter={(value) => formatMoney(Number(value))}
             cursor={{ fill: "var(--hover)" }}
           />
-          <Bar dataKey="income" name="Entradas" fill="var(--ok)" radius={[6, 6, 0, 0]} />
-          <Bar dataKey="total" name="Saídas" fill="var(--accent)" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="income" name="Entradas" fill="var(--chart-in)" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="total" name="Saídas" fill="var(--chart-out)" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
