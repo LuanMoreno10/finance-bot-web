@@ -28,8 +28,7 @@ export function Cards({ cards, loading, onChanged }: Props) {
   return (
     <section>
       <p className="muted intro">
-        Os teus cartões, como na Wallet. Servem para saberes de onde sai e entra o dinheiro; a
-        Pocket nunca pede nem guarda o número completo.
+        Para saberes de onde sai e entra o dinheiro. Nunca pedimos o número completo.
       </p>
       {loading && cards.length === 0 && <div className="skeleton-card" />}
       <div className="wallet-stack">

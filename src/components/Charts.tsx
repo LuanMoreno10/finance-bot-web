@@ -13,8 +13,20 @@ import {
 } from "recharts";
 
 import type { MonthTotal } from "../api";
-import { CATEGORY_COLORS, type Category } from "../categories";
+import { CATEGORY_COLORS, CATEGORY_LABELS, type Category } from "../categories";
 import { formatMoney, MONTH_NAMES } from "../format";
+
+// As cores vêm do tema: o fundo branco de origem do Recharts não se lia no modo escuro.
+const TOOLTIP = {
+  contentStyle: {
+    background: "var(--card)",
+    border: "1px solid var(--border)",
+    borderRadius: 12,
+    fontSize: "0.85rem",
+  },
+  itemStyle: { color: "var(--text)" },
+  labelStyle: { color: "var(--muted)" },
+};
 
 export type Slice = { category: Category; value: number };
 
@@ -41,7 +53,13 @@ export function CategoryDonut({ slices, total }: { slices: Slice[]; total: numbe
               <Cell key={slice.category} fill={CATEGORY_COLORS[slice.category]} stroke="none" />
             ))}
           </Pie>
-          <Tooltip formatter={(value) => formatMoney(Number(value))} labelFormatter={() => ""} />
+          <Tooltip
+            {...TOOLTIP}
+            formatter={(value, name) => [
+              formatMoney(Number(value)),
+              CATEGORY_LABELS[name as Category] ?? name,
+            ]}
+          />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -54,20 +72,27 @@ export function HistoryBars({ history }: { history: MonthTotal[] }) {
       <ResponsiveContainer>
         <BarChart
           barGap={2}
+          maxBarSize={18}
           data={history.map((item) => ({
             label: MONTH_NAMES[item.month - 1].slice(0, 3),
             income: Number(item.income ?? 0),
             total: Number(item.total),
           }))}
         >
-          <XAxis dataKey="label" tickLine={false} axisLine={false} />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: "var(--muted)", fontSize: 12 }}
+          />
           <YAxis hide />
           <Tooltip
+            {...TOOLTIP}
             formatter={(value) => formatMoney(Number(value))}
             cursor={{ fill: "var(--hover)" }}
           />
-          <Bar dataKey="income" name="Entradas" fill="var(--chart-in)" radius={[6, 6, 0, 0]} />
-          <Bar dataKey="total" name="Saídas" fill="var(--chart-out)" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="income" name="Entradas" fill="var(--chart-in)" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="total" name="Saídas" fill="var(--chart-out)" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

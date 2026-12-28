@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { api } from "../api";
 import { MerchantAvatar } from "../components/MerchantAvatar";
 import { formatMoney } from "../format";
+import { displayName } from "../merchants";
 import { useLoad } from "../useLoad";
 import { BackToProfile } from "./profile/shared";
 
@@ -50,10 +51,8 @@ export function Subscriptions({ onSessionExpired }: { onSessionExpired: () => vo
             <li key={`${item.name}-${item.last_date}`}>
               <MerchantAvatar merchant={item.name} category={item.category} />
               <span className="subscription-text">
-                <strong>{item.name}</strong>
-                <small className="muted">
-                  Próxima a {shortDate(item.next_date)} · {item.months} meses seguidos
-                </small>
+                <strong>{displayName(item.name)}</strong>
+                <small className="muted">Próxima a {shortDate(item.next_date)}</small>
               </span>
               <strong>{formatMoney(item.amount)}</strong>
             </li>

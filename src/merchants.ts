@@ -82,6 +82,26 @@ const MATCHERS: [RegExp, string][] = BRANDS.flatMap(([words, domain]) =>
   }),
 );
 
+// "TRF.", "TRF.IMED. DE", "Transferência para"…
+const BANK_PREFIX =
+  /^(?:trf|transf(?:er[eê]ncia)?)(?![\p{L}\p{N}])[\s.]*(?:imed(?:iata)?(?![\p{L}\p{N}])[\s.]*)?(?:(?:de|para)\s+|p\/\s*)?/iu;
+
+/**
+ * Nome curto para mostrar: os bancos mandam "TRF.IMED. DE EMPRESA LDA-R26344460" e a pessoa só
+ * quer ler "Empresa Lda". O nome original fica guardado e vê-se ao abrir o movimento.
+ */
+export function displayName(name: string): string {
+  const reference = /[\s-]+R?\d{6,}$/i;
+  const payee = name.trim().replace(BANK_PREFIX, "").replace(reference, "").trim();
+  if (!/\p{L}{2}/u.test(payee)) return name;
+  // Só mexe nas maiúsculas das transferências; "IKEA" ou "MB WAY" ficam como estão.
+  if (!BANK_PREFIX.test(name.trim()) || payee !== payee.toUpperCase()) return payee;
+  return payee
+    .toLowerCase()
+    .replace(/(?<![\p{L}\p{N}])\p{L}/gu, (letter) => letter.toUpperCase())
+    .replace(/ (?:De|Da|Do|Das|Dos|E)(?= )/g, (word) => word.toLowerCase());
+}
+
 /** Domínio da marca conhecida no nome do comerciante, ou null. */
 export function brandDomain(merchant: string | null | undefined): string | null {
   if (!merchant) return null;

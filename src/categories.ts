@@ -36,26 +36,11 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   outros: "Outros",
 };
 
-export const CATEGORY_ICONS: Record<Category, string> = {
-  alimentacao: "🛒",
-  transporte: "🚗",
-  casa: "🏠",
-  saude: "💊",
-  lazer: "🎬",
-  compras: "🛍️",
-  subscricoes: "🔁",
-  educacao: "📚",
-  viagens: "✈️",
-  salario: "💼",
-  transferencias: "↔️",
-  outros: "💶",
-};
-
 // Tons naturais que combinam com o verde da Pocket e continuam distinguíveis entre si.
 export const CATEGORY_COLORS: Record<Category, string> = {
   alimentacao: "#2f7d57",
   transporte: "#3f6e8c",
-  casa: "#1f4d3a",
+  casa: "#a05c7b",
   saude: "#b5534a",
   lazer: "#c98a2b",
   compras: "#8a6a4a",

@@ -7,6 +7,7 @@ import { MerchantAvatar } from "../components/MerchantAvatar";
 import { MonthPicker } from "../components/MonthPicker";
 import { CATEGORY_COLORS, CATEGORY_LABELS } from "../categories";
 import { currentMonth, dayLabel, formatMoney, formatShare, signedMoney } from "../format";
+import { displayName } from "../merchants";
 import { navigate } from "../router";
 import { useLoad } from "../useLoad";
 
@@ -67,17 +68,19 @@ export function Dashboard({ cards, version, onSessionExpired }: Props) {
           <span>
             <small>Saídas</small>
             <strong>−{formatMoney(total)}</strong>
-            {change !== null && (
-              <small className={change > 0 ? "up" : "down"}>
-                {change > 0 ? "▲" : "▼"} {Math.abs(change)}% vs. mês anterior
-              </small>
-            )}
           </span>
           <span>
             <small>Média diária</small>
             <strong>{formatMoney(data?.daily_average ?? 0)}</strong>
           </span>
         </div>
+        {change !== null && (
+          <p className="hero-note">
+            {change === 0
+              ? "Gastaste o mesmo que no mês anterior"
+              : `Gastaste ${Math.abs(change)}% ${change > 0 ? "mais" : "menos"} do que no mês anterior`}
+          </p>
+        )}
       </div>
 
       {cards.length > 0 && (
@@ -114,7 +117,7 @@ export function Dashboard({ cards, version, onSessionExpired }: Props) {
               <li key={item.id}>
                 <MerchantAvatar merchant={item.merchant} category={item.category} />
                 <span className="mini-main">
-                  <strong>{item.merchant || item.description || "Entrada"}</strong>
+                  <strong>{displayName(item.merchant || item.description || "Entrada")}</strong>
                   <small className="muted">
                     {dayLabel(item.date)}
                     {item.own_transfer && " · entre contas tuas"}

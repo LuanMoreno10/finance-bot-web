@@ -25,6 +25,11 @@ export function formatShare(value: number, total: number): string {
   return percent > 0 && percent < 1 ? "<1%" : `${Math.round(percent)}%`;
 }
 
+/** Valor da API ("600.00") como se escreve em Portugal ("600,00"), para os campos. */
+export function decimalInput(value: string): string {
+  return value.replace(".", ",");
+}
+
 export function formatDate(iso: string): string {
   const [year, month, day] = iso.split("-");
   return `${day}/${month}/${year}`;

@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
-import { CATEGORY_COLORS, CATEGORY_ICONS, type Category } from "../categories";
+import { CATEGORY_COLORS, type Category } from "../categories";
 import { brandDomain, logoUrl } from "../merchants";
+import { CategoryIcon } from "./CategoryIcon";
 
 type Props = { merchant: string | null; category: Category };
 
@@ -26,11 +27,11 @@ export function MerchantAvatar({ merchant, category }: Props) {
   }
   return (
     <span
-      className="tx-avatar"
-      style={{ background: `${CATEGORY_COLORS[category]}22` }}
+      className="tx-avatar category"
+      style={{ "--category": CATEGORY_COLORS[category] } as CSSProperties}
       aria-hidden="true"
     >
-      {CATEGORY_ICONS[category]}
+      <CategoryIcon category={category} />
     </span>
   );
 }

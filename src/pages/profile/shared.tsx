@@ -16,14 +16,14 @@ export function BackToProfile() {
 
 const time = new Intl.DateTimeFormat("pt-PT", { hour: "2-digit", minute: "2-digit" });
 
-/** "hoje às 13:20", "ontem às 09:05" ou "terça, 3 dez. às 18:40". */
+/** "hoje às 13:20", "ontem às 09:05" ou "terça-feira, 3 de dezembro às 18:40". */
 export function whenLabel(iso: string): string {
   const date = new Date(iso);
   const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
     date.getDate(),
   ).padStart(2, "0")}`;
   const label = dayLabel(day);
-  return `${label === "Hoje" || label === "Ontem" ? label.toLowerCase() : label} às ${time.format(date)}`;
+  return `${label[0].toLowerCase()}${label.slice(1)} às ${time.format(date)}`;
 }
 
 export type Status = { tone: "on" | "waiting" | "off" | "alert"; text: string };

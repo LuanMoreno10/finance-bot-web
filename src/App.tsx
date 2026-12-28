@@ -168,7 +168,7 @@ function Shell({
     <div className="app">
       <header>
         <div>
-          <small className="muted">Olá{firstName ? `, ${firstName}` : ""}</small>
+          {path === "/" && <small className="muted">Olá{firstName ? `, ${firstName}` : ""}</small>}
           <h1>{TITLES[path] ?? "Resumo"}</h1>
           <SyncPill />
         </div>
